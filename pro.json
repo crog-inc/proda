@@ -38,31 +38,257 @@
   ],
   "sideNote": "税金・契約の判断は、最終的に税理士や専門家に確認を。",
   "awardIntro": {
-    "company": "会社として出す賞は、製品が発売済みで、応募費用も会社が出すのが基本。インハウスデザイナーは「担当した製品を応募したい」と社内で手を挙げるところから。",
-    "individual": "個人で出せる賞は、コンセプト（未製品化）や自主制作が対象。学生のあと数年は、若手枠や無料枠があるものを狙うのが近道。"
+    "company": "会社として出す賞は、製品が発売済みで、応募費用も会社が出すのが基本。インハウスデザイナーは「担当した製品を応募したい」と社内で手を挙げるところから。（テーマに沿って提案するコンペは Compe タブに載せています）",
+    "individual": "個人で出せる賞は、コンセプト（未製品化）や自主制作が対象。学生のあと数年は、若手枠や無料枠があるものを狙うのが近道。（テーマに沿って提案するコンペは Compe タブに載せています）"
   },
   "awards": [
-    {"id":"a1","mode":"company","month":5,"when":"5/21","name":"グッドデザイン賞","program":"一般応募","note":"応募期間は4/1〜5/21（2026年）。審査料・受賞後の費用がかかる。個人事業主も応募できるが、実質は企業の製品が中心。","young":"担当製品が受賞すると、デザイナー名もクレジットされる。","url":"https://www.g-mark.org/","source":"グッドデザイン賞 公式（2026年度）"},
-    {"id":"a2","mode":"company","month":6,"when":"6/26","name":"iF DESIGN AWARD","program":"早期締切","note":"2027年版の早期締切。審査料€300〜、受賞時に追加費用（プロダクト部門で€3,300）。学生は対象外。","young":"ドイツ発の国際賞。海外の取引先への説明に使いやすい。","url":"https://ifdesign.com/en/if-design-award","source":"iF DESIGN AWARD 公式（2027年版）"},
-    {"id":"a3","mode":"company","month":9,"when":"9/18","name":"iF DESIGN AWARD","program":"通常締切","note":"早期を逃したらここ。審査料€300〜、受賞時に追加費用。","young":"","url":"https://ifdesign.com/en/if-design-award","source":"iF DESIGN AWARD 公式（2027年版）"},
-    {"id":"a4","mode":"company","month":11,"when":"11/4","name":"iF DESIGN AWARD","program":"最終締切","note":"ラストチャンス。費用は早期より上がることがあるので公式で確認。","young":"","url":"https://ifdesign.com/en/if-design-award","source":"iF DESIGN AWARD 公式（2027年版）"},
-    {"id":"a5","mode":"company","month":1,"when":"1/15","name":"Red Dot","program":"Product Design","note":"登録期間は2026/9/14〜2027/1/15。量産・発売済みの製品が対象。","young":"","url":"https://www.red-dot.org/","source":"Red Dot 公式（Product Design 2027）"},
-    {"id":"b1","mode":"individual","month":8,"when":"8/17","name":"グッドデザイン・ニューホープ賞","program":"学生・卒業後まもない人","note":"応募期間は3/25〜8/17（2026年）。最優秀賞は賞金30万円。","young":"卒業後まもない人も対象。最初の受賞歴にしやすい。","url":"https://www.g-mark.org/","source":"グッドデザイン・ニューホープ賞 公式（2026年度）"},
-    {"id":"b2","mode":"individual","month":8,"when":"8/30","name":"SaloneSatellite","program":"ミラノ・サローネの若手展","note":"2027年4/13〜18にミラノで開催。35歳以下、完成した3作品を英語で応募。","young":"世界中のメーカーやバイヤーに直接見てもらえる場。","url":"https://www.salonemilano.it/en/events/salonesatellite","source":"Salone del Mobile.Milano 公式"},
-    {"id":"b3","mode":"individual","month":11,"when":"11/18","name":"Red Dot","program":"Young Professionals","note":"卒業5年以内のデザイナー向け。抽選で50名が無料で登録できる日。","young":"費用の高いRed Dotに無料で出せるチャンス。","url":"https://www.red-dot.org/","source":"Red Dot 公式"},
-    {"id":"b4","mode":"individual","month":1,"when":"1/21","name":"Red Dot","program":"Design Concept（早期）","note":"未製品化のコンセプトが対象。受賞時はパッケージ費用（SGD 4,000〜10,000）がかかる。","young":"30歳以下はNext Gen枠あり。Peter Zec Prize（SGD 10,000）も。","url":"https://www.red-dot.org/","source":"Red Dot 公式（Design Concept 2026）"},
-    {"id":"b5","mode":"individual","month":3,"when":"3/18","name":"Red Dot","program":"Design Concept（通常）","note":"早期を逃したらここ。","young":"","url":"https://www.red-dot.org/","source":"Red Dot 公式（Design Concept 2026）"},
-    {"id":"b6","mode":"individual","month":4,"when":"4/29","name":"Red Dot","program":"Design Concept（最終）","note":"最終締切。費用は早期より上がる。","young":"","url":"https://www.red-dot.org/","source":"Red Dot 公式（Design Concept 2026）"},
-    {"id":"b7","mode":"individual","month":6,"when":"6/26","name":"iF DESIGN AWARD","program":"Professional Concept","note":"未製品化のコンセプトをプロが出せる部門。締切は本体と同じ時期（公式で確認）。","young":"個人で国際賞を狙うならここ。","url":"https://ifdesign.com/en/if-design-award","source":"iF DESIGN AWARD 公式（2027年版）"}
+    {
+      "id": "a1",
+      "mode": "company",
+      "month": 5,
+      "when": "5/21",
+      "name": "グッドデザイン賞",
+      "program": "一般応募",
+      "note": "応募期間は4/1〜5/21（2026年）。審査料・受賞後の費用がかかる。個人事業主も応募できるが、実質は企業の製品が中心。",
+      "young": "担当製品が受賞すると、デザイナー名もクレジットされる。",
+      "url": "https://www.g-mark.org/",
+      "source": "グッドデザイン賞 公式（2026年度）",
+      "region": "国内"
+    },
+    {
+      "id": "a2",
+      "mode": "company",
+      "month": 6,
+      "when": "6/26",
+      "name": "iF DESIGN AWARD",
+      "program": "早期締切",
+      "note": "2027年版の早期締切。審査料€300〜、受賞時に追加費用（プロダクト部門で€3,300）。学生は対象外。",
+      "young": "ドイツ発の国際賞。海外の取引先への説明に使いやすい。",
+      "url": "https://ifdesign.com/en/if-design-award",
+      "source": "iF DESIGN AWARD 公式（2027年版）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "a3",
+      "mode": "company",
+      "month": 9,
+      "when": "9/18",
+      "name": "iF DESIGN AWARD",
+      "program": "通常締切",
+      "note": "早期を逃したらここ。審査料€300〜、受賞時に追加費用。",
+      "young": "",
+      "url": "https://ifdesign.com/en/if-design-award",
+      "source": "iF DESIGN AWARD 公式（2027年版）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "a4",
+      "mode": "company",
+      "month": 11,
+      "when": "11/4",
+      "name": "iF DESIGN AWARD",
+      "program": "最終締切",
+      "note": "ラストチャンス。費用は早期より上がることがあるので公式で確認。",
+      "young": "",
+      "url": "https://ifdesign.com/en/if-design-award",
+      "source": "iF DESIGN AWARD 公式（2027年版）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "a5",
+      "mode": "company",
+      "month": 1,
+      "when": "1/15",
+      "name": "Red Dot",
+      "program": "Product Design",
+      "note": "登録期間は2026/9/14〜2027/1/15。量産・発売済みの製品が対象。",
+      "young": "",
+      "url": "https://www.red-dot.org/",
+      "source": "Red Dot 公式（Product Design 2027）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "b1",
+      "mode": "individual",
+      "month": 8,
+      "when": "8/17",
+      "name": "グッドデザイン・ニューホープ賞",
+      "program": "学生・卒業後まもない人",
+      "note": "応募期間は3/25〜8/17（2026年）。最優秀賞は賞金30万円。",
+      "young": "卒業後まもない人も対象。最初の受賞歴にしやすい。",
+      "url": "https://www.g-mark.org/",
+      "source": "グッドデザイン・ニューホープ賞 公式（2026年度）",
+      "region": "国内"
+    },
+    {
+      "id": "b2",
+      "mode": "individual",
+      "month": 8,
+      "when": "8/30",
+      "name": "SaloneSatellite",
+      "program": "ミラノ・サローネの若手展",
+      "note": "2027年4/13〜18にミラノで開催。35歳以下、完成した3作品を英語で応募。",
+      "young": "世界中のメーカーやバイヤーに直接見てもらえる場。",
+      "url": "https://www.salonemilano.it/en/events/salonesatellite",
+      "source": "Salone del Mobile.Milano 公式",
+      "region": "海外（イタリア）"
+    },
+    {
+      "id": "b3",
+      "mode": "individual",
+      "month": 11,
+      "when": "11/18",
+      "name": "Red Dot",
+      "program": "Young Professionals",
+      "note": "卒業5年以内のデザイナー向け。抽選で50名が無料で登録できる日。",
+      "young": "費用の高いRed Dotに無料で出せるチャンス。",
+      "url": "https://www.red-dot.org/",
+      "source": "Red Dot 公式",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "b4",
+      "mode": "individual",
+      "month": 1,
+      "when": "1/21",
+      "name": "Red Dot",
+      "program": "Design Concept（早期）",
+      "note": "未製品化のコンセプトが対象。受賞時はパッケージ費用（SGD 4,000〜10,000）がかかる。",
+      "young": "30歳以下はNext Gen枠あり。Peter Zec Prize（SGD 10,000）も。",
+      "url": "https://www.red-dot.org/",
+      "source": "Red Dot 公式（Design Concept 2026）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "b5",
+      "mode": "individual",
+      "month": 3,
+      "when": "3/18",
+      "name": "Red Dot",
+      "program": "Design Concept（通常）",
+      "note": "早期を逃したらここ。",
+      "young": "",
+      "url": "https://www.red-dot.org/",
+      "source": "Red Dot 公式（Design Concept 2026）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "b6",
+      "mode": "individual",
+      "month": 4,
+      "when": "4/29",
+      "name": "Red Dot",
+      "program": "Design Concept（最終）",
+      "note": "最終締切。費用は早期より上がる。",
+      "young": "",
+      "url": "https://www.red-dot.org/",
+      "source": "Red Dot 公式（Design Concept 2026）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "b7",
+      "mode": "individual",
+      "month": 6,
+      "when": "6/26",
+      "name": "iF DESIGN AWARD",
+      "program": "Professional Concept",
+      "note": "未製品化のコンセプトをプロが出せる部門。締切は本体と同じ時期（公式で確認）。",
+      "young": "個人で国際賞を狙うならここ。",
+      "url": "https://ifdesign.com/en/if-design-award",
+      "source": "iF DESIGN AWARD 公式（2027年版）",
+      "region": "海外（ドイツ）"
+    },
+    {
+      "id": "a6",
+      "mode": "company",
+      "month": 6,
+      "when": "6/15",
+      "name": "Golden Pin Design Award",
+      "program": "プロダクトほか4部門",
+      "region": "アジア（台湾）",
+      "note": "応募期間は3/11〜6/15（2026年・台湾時間）、早期割引は5/13まで。発売済みの製品や完成したプロジェクトが対象。",
+      "young": "2026年は日本を含む17地域から474件が受賞。アジア市場への足がかりに。",
+      "url": "https://goldenpin.org.tw/goldenpin/en/participate/golden-pin-design-award",
+      "source": "Golden Pin Design Award 公式／TDRI（2026年）"
+    },
+    {
+      "id": "a7",
+      "mode": "company",
+      "month": 6,
+      "when": "6/30",
+      "name": "DFA Design for Asia Awards",
+      "program": "プロダクトほか6分野",
+      "region": "アジア（香港）",
+      "note": "2025年度は4/1〜6/30に募集（2027年度の日程は公式で確認）。アジアでの影響や成果も審査される。日本デザイン振興会と組んで東京でも説明会を開いている。",
+      "young": "2024年は百枝優建築設計事務所「CYCL」などがグランプリ、太刀川英輔さんがDesigner of the Yearに。",
+      "url": "https://dfaa.dfaawards.com/",
+      "source": "DFA Awards 公式（2025年度）"
+    },
+    {
+      "id": "b8",
+      "mode": "individual",
+      "month": 6,
+      "when": "6/15",
+      "name": "Golden Pin Concept Design Award",
+      "program": "未実現のコンセプト",
+      "region": "アジア（台湾）",
+      "note": "まだ形になっていないコンセプトが対象。学生・デザイナー・企業が応募できる。Best Design 3作に各30万台湾ドル。",
+      "young": "学生のうちから出せるアジアの国際賞。",
+      "url": "https://goldenpin.org.tw/",
+      "source": "Golden Pin Design Award 公式／TDRI（2026年）"
+    },
+    {
+      "id": "b9",
+      "mode": "individual",
+      "month": 7,
+      "when": "7/3",
+      "name": "DESIGN GALLERY AWARD",
+      "program": "展示企画の公募",
+      "region": "国内",
+      "note": "2026年に始まった新しい賞（日本デザインコミッティー主催）。募集は2/18〜7/3（2026年）。優秀作2点に賞金50万円と「デザインギャラリー1953」での展示機会。",
+      "young": "選定委員は深澤直人・原研哉・内藤廣・佐藤卓・須藤玲子。自分のデザインを展覧会として見せられる。",
+      "url": "https://designcommittee.jp/award/",
+      "source": "日本デザインコミッティー 公式（第1回・2026年）"
+    }
   ],
   "anytime": [
-    {"id":"x1","mode":"company","name":"JIDAデザインミュージアムセレクション","note":"JIDA会員と一般からの推薦を委員会が選ぶ。自分で応募する賞ではない。毎年1月ごろAXISで展示（vol.27は2026/1/16〜20）。","url":"https://www.jida.or.jp/","source":"JIDA 公式"},
-    {"id":"x2","mode":"company","name":"MoMA コレクション","note":"美術館の収蔵はキュレーターが選ぶ。応募の窓口はない。","url":"https://www.moma.org/","source":"MoMA 公式"},
-    {"id":"x3","mode":"individual","name":"MoMA Design Store","note":"商品の持ち込みフォームは随時受付。個別の返信はないので、採用時のみ連絡が来る前提で。","url":"https://store.moma.org/","source":"MoMA Design Store 公式"}
+    {
+      "id": "x1",
+      "mode": "company",
+      "name": "JIDAデザインミュージアムセレクション",
+      "note": "JIDA会員と一般からの推薦を委員会が選ぶ。自分で応募する賞ではない。毎年1月ごろAXISで展示（vol.27は2026/1/16〜20）。",
+      "url": "https://www.jida.or.jp/",
+      "source": "JIDA 公式"
+    },
+    {
+      "id": "x2",
+      "mode": "company",
+      "name": "MoMA コレクション",
+      "note": "美術館の収蔵はキュレーターが選ぶ。応募の窓口はない。",
+      "url": "https://www.moma.org/",
+      "source": "MoMA 公式"
+    },
+    {
+      "id": "x3",
+      "mode": "individual",
+      "name": "MoMA Design Store",
+      "note": "商品の持ち込みフォームは随時受付。個別の返信はないので、採用時のみ連絡が来る前提で。",
+      "url": "https://store.moma.org/",
+      "source": "MoMA Design Store 公式"
+    }
   ],
   "make": [
-    {"title":"小ロットで作る","text":"町工場や3Dプリントで数十個から。最初は自分で売れる数だけ作る。"},
-    {"title":"クラウドファンディング","text":"作る前に注文を集められる。数字が実績にもなる。"},
-    {"title":"展示即売会","text":"デザインフェスタや各地のクラフトフェアで、反応を直接見る。"}
+    {
+      "title": "小ロットで作る",
+      "text": "町工場や3Dプリントで数十個から。最初は自分で売れる数だけ作る。"
+    },
+    {
+      "title": "クラウドファンディング",
+      "text": "作る前に注文を集められる。数字が実績にもなる。"
+    },
+    {
+      "title": "展示即売会",
+      "text": "デザインフェスタや各地のクラフトフェアで、反応を直接見る。"
+    }
   ]
 }

@@ -376,7 +376,7 @@ function swipeHint(){
 const ICON_S=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`;
 function renderLib(){
   const c=CATS.lib;
-  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Library<span>.</span></div><p>ソフト・機器・素材・センサーの早見表（毎週の更新とは別の固定ページ）</p></div>`;
+  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Library<span>.</span></div><p>ソフト・機器・素材・センサー・学割の早見表（毎週の更新とは別の固定ページ）</p></div>`;
   h+=`<button class="lib-search" id="libs">${ICON_S}素材・機器・ソフト・記事を検索</button>`;
   if(!LIB){ $("#main").innerHTML=h+'<div class="err">ライブラリを読み込めませんでした。</div>'+swipeHint(); bindLib(); return; }
   h+=`<div class="lib-jump">${LIB.sections.map(s=>`<a href="#" data-sec="${s.id}">${s.en}</a>`).join("")}</div>`;
@@ -472,7 +472,7 @@ function renderPro(){
     `<div class="cal-wrap"><button class="cal-nav prev" data-nav="-1" aria-label="前の月へ">‹</button><button class="cal-nav next" data-nav="1" aria-label="次の月へ">›</button><div class="cal strip" id="cal">`+CAL_ORDER.map(m=>{
       const evs=list.filter(e=>e.month===m);
       return `<div class="mon ${m===nowM?'now':''}" data-m="${m}"><h4>${m}<small>月</small>${m===nowM?'<em>今月</em>':''}</h4>`+
-        (evs.length?evs.map(e=>`<button class="ev" data-pro="${esc(e.id)}"><b>${esc(e.when)}</b><span>${esc(e.name)}</span><small>${esc(e.program)}</small>${e.young?'<i>若手向け</i>':''}</button>`).join(""):'<div class="none">—</div>')+`</div>`;
+        (evs.length?evs.map(e=>`<button class="ev" data-pro="${esc(e.id)}"><b>${esc(e.when)}</b><span>${esc(e.name)}</span><small>${esc(e.program)}${e.region?'｜'+esc(e.region):''}</small>${e.young?'<i>若手向け</i>':''}</button>`).join(""):'<div class="none">—</div>')+`</div>`;
     }).join("")+`</div></div>`+
     `<p class="cal-note">締切は2026年に公式で確認した日付です。毎年変わるので、応募前に必ず公式で確認を。（最終確認：${dot(PRO.updated)}）</p>`;
   const any=PRO.anytime.filter(a=>a.mode===proMode);
@@ -494,7 +494,7 @@ function openPro(id){
   if(!PRO) return; const e=[...PRO.awards,...PRO.anytime].find(x=>x.id===id); if(!e) return;
   const kind=e.mode==='company'?"会社として":"個人として";
   openSheet(`<span class="cat">Pro｜${kind}</span><h2>${esc(e.name)}${e.program?'<br>'+esc(e.program):''}</h2>
-    ${e.when?`<div class="big-cd"><span class="pill cd">締切 ${esc(e.when)}</span>${e.young?'<span class="pill">若手向け</span>':''}</div>`:''}
+    ${e.when?`<div class="big-cd"><span class="pill cd">締切 ${esc(e.when)}</span>${e.young?'<span class="pill">若手向け</span>':''}${e.region?`<span class="pill">${esc(e.region)}</span>`:''}</div>`:''}
     <ul><li>${esc(e.note)}</li>${e.young?`<li>${esc(e.young)}</li>`:''}</ul>
     <div class="src"><small>出典：${esc(e.source)}</small><a class="go" href="${esc(e.url)}" target="_blank" rel="noopener">公式サイトへ ↗</a></div>`,"var(--pro)");
 }
