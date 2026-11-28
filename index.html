@@ -280,7 +280,7 @@ const CATS = {
   job:{en:"Career",ja:"就活",c:"var(--job)"},
   lib:{en:"Library",ja:"ライブラリ",c:"var(--lib)"}
 };
-let LIB=null, CAREER=null, calMode='intern';
+let LIB=null, CAREER=null, calMode='intern', whoMode='all';
 const ORDER=Object.keys(CATS);
 
 /* ---- 固定コンテンツ（毎週の自動更新では変わらない） ---- */
@@ -500,7 +500,7 @@ function openCareer(id){
 
 function renderMain(){
   if(current==="lib"){ renderLib(); return; }
-  const items=DATA.items.filter(it=>current==="all"||it.cat===current);
+  const items=DATA.items.filter(it=>(current==="all"||it.cat===current)&&!(current==="compe"&&whoMode!=="all"&&(it.who||"open")!==whoMode));
   let h="";
   if(current==="all"){
     h+=`<div class="hero"><div class="e">Weekly<br>News<span>.</span></div><p>${esc(DATA.issueLabel||"")}｜プロダクトデザインの今週</p></div>`;
@@ -517,6 +517,7 @@ function renderMain(){
     h+=`<div class="hero" style="--c:${c.c}"><div class="e">${c.en}<span>.</span></div><p>${c.ja}</p></div>`;
     if(current==="ai") h+=sec("Start","まずはここから")+featRules()+featGuide()+sec("This week","今週のAI×デザイン");
     else if(current==="job") h+=calBlock()+sec("This week","今週のインターン・採用情報");
+    else if(current==="compe") h+=`<div class="seg" id="whoSeg"><button data-who="all" aria-pressed="${whoMode==='all'}">すべて</button><button data-who="student" aria-pressed="${whoMode==='student'}">学生のみ</button><button data-who="open" aria-pressed="${whoMode==='open'}">誰でもOK</button></div>`+(items.length?"":`<p class="cal-note">今週は該当するコンペがありません。</p>`);
     else h+=`<div style="height:18px"></div>`;
   }
   const order={news:0,material:1,ai:2,compe:3,event:4,job:5};
@@ -540,6 +541,7 @@ function renderMain(){
   $("#main").querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const o=el.dataset.open; o==="rules"?openRules():o==="lib"?go("lib"):openGuide();});
   const qc=$("#qcard"); if(qc) qc.onclick=openQuestion;
   if(current==="job") bindCal();
+  if(current==="compe") document.querySelectorAll("#whoSeg button").forEach(b=>b.onclick=()=>{whoMode=b.dataset.who;renderMain();});
   document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
 }
 

@@ -132,6 +132,7 @@
         "応募登録料は1点1万円。"
       ],
       "badges": [
+        "誰でもOK",
         "国際",
         "家具"
       ],
@@ -139,7 +140,8 @@
       "source": "JDN コンペ情報",
       "url": "https://compe.japandesign.ne.jp/asahikawa-kagu-27-2026/",
       "deadline": "2026-12-11",
-      "prize": "ゴールドリーフ賞 300万円"
+      "prize": "ゴールドリーフ賞 300万円",
+      "who": "open"
     },
     {
       "id": "c3",
@@ -160,7 +162,8 @@
       "source": "JDN コンペ情報",
       "url": "https://compe.japandesign.ne.jp/nippon-monodzukuri-design-award-2026/",
       "deadline": "2026-12-25",
-      "prize": "最優秀賞 50万円"
+      "prize": "最優秀賞 50万円",
+      "who": "student"
     },
     {
       "id": "c4",
@@ -179,7 +182,8 @@
       "source": "JDN コンペ情報",
       "url": "https://compe.japandesign.ne.jp/kansai-jida-gakusei-design-2026/",
       "deadline": "2026-12-31",
-      "prize": "最優秀賞 賞状・副賞（金額は公式で確認）"
+      "prize": "最優秀賞 賞状・副賞（金額は公式で確認）",
+      "who": "student"
     },
     {
       "id": "c5",
@@ -190,6 +194,7 @@
         "部門・応募規定は公式ページで要確認。"
       ],
       "badges": [
+        "誰でもOK",
         "国際",
         "陶磁器"
       ],
@@ -197,7 +202,8 @@
       "source": "JDN コンペ情報",
       "url": "https://compe.japandesign.ne.jp/category/product/%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%83%88/",
       "deadline": "2027-01-29",
-      "prize": "グランプリ 500万円"
+      "prize": "グランプリ 500万円",
+      "who": "open"
     },
     {
       "id": "j1",
