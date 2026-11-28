@@ -10,7 +10,7 @@
 <style>
   :root{
     --bg:#fff; --ink:#000; --ink2:#2f2f2f; --sub:#919191; --line:rgba(47,47,47,.12); --tag:#ececec;
-    --lib:#5a5a5a; --news:#d1597b; --compe:#44b0b0; --event:#54ac6d; --material:#f19753; --ai:#7d64c6; --job:#2f2f2f;
+    --lib:#5a5a5a; --news:#d1597b; --compe:#44b0b0; --event:#54ac6d; --material:#f19753; --ai:#7d64c6; --job:#2f2f2f; --pro:#3d6fb6;
     --en:"Inter Tight","Helvetica Neue",Arial,sans-serif;
     --ja:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
   }
@@ -170,6 +170,15 @@
   .ev small{display:block;font-size:10.5px;color:#666;line-height:1.4;margin-top:2px}
   .ev i{display:inline-block;font-style:normal;font-size:10px;font-weight:700;background:var(--ink);color:#fff;border-radius:3px;padding:2px 5px;margin-top:5px}
   .mon .none{font-size:11px;color:#999;margin-top:6px}
+  .pro-box p,.pro-box li,.pro-intro,.any small,.sheet li,.cal-note{text-wrap:pretty}
+  .pro-box{border-top:1px solid var(--ink);padding:14px 0 4px}
+  .pro-box h3{font-size:16px;font-weight:900;margin:0 0 4px}
+  .pro-box p{font-size:13px;color:var(--sub);line-height:1.7;margin:0 0 8px}
+  .pro-box ul{margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.8}
+  .pro-intro{font-size:13px;line-height:1.75;background:var(--tag);border-radius:4px;padding:10px 12px;margin:0 0 12px}
+  .any{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);padding:12px 0;cursor:pointer}
+  .any b{display:block;font-size:14px}
+  .any small{display:block;font-size:12px;color:var(--sub);line-height:1.6;margin-top:3px}
   .cal-note{font-size:11px;color:var(--sub);line-height:1.6;margin:6px 0 0}
   .cal-wrap{position:relative}
   .cal-nav{display:none}
@@ -278,9 +287,10 @@ const CATS = {
   material:{en:"Material",ja:"素材・技術",c:"var(--material)"},
   ai:{en:"AI",ja:"AI×デザイン",c:"var(--ai)"},
   job:{en:"Career",ja:"就活",c:"var(--job)"},
+  pro:{en:"Pro",ja:"若手デザイナー",c:"var(--pro)"},
   lib:{en:"Library",ja:"ライブラリ",c:"var(--lib)"}
 };
-let LIB=null, CAREER=null, calMode='intern', whoMode='all';
+let LIB=null, CAREER=null, PRO=null, proMode='company', calMode='intern', whoMode='all';
 const ORDER=Object.keys(CATS);
 
 /* ---- 固定コンテンツ（毎週の自動更新では変わらない） ---- */
@@ -449,6 +459,45 @@ $("#sbtn").onclick=openSearch; $("#sclose").onclick=closeSearch;
 $("#sq").addEventListener("input",runSearch);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch()});
 
+/* ---- Pro（若手デザイナー）：副業・アワード ---- */
+function renderPro(){
+  const c=CATS.pro;
+  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Pro<span>.</span></div><p>卒業後の若手デザイナーへ。副業の始め方と、作品を発表する場（毎週の更新とは別の固定ページ）</p></div>`;
+  if(!PRO){ $("#main").innerHTML=h+'<div class="err">ページを読み込めませんでした。</div>'+swipeHint(); return; }
+  h+=sec("Side Job","副業を始めるなら")+PRO.side.map(b=>`<div class="pro-box"><h3>${esc(b.title)}</h3><p>${esc(b.lead)}</p><ul>${b.rows.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")+`<p class="note">${esc(PRO.sideNote)}</p>`;
+  const list=PRO.awards.filter(a=>a.mode===proMode), nowM=new Date(Date.now()+9*3600e3).getUTCMonth()+1;
+  h+=sec("Awards","発表の場・アワード")+
+    `<div class="seg"><button data-pm="company" aria-pressed="${proMode==='company'}">会社として</button><button data-pm="individual" aria-pressed="${proMode==='individual'}">個人として</button></div>`+
+    `<p class="pro-intro">${esc(PRO.awardIntro[proMode])}</p>`+
+    `<div class="cal-wrap"><button class="cal-nav prev" data-nav="-1" aria-label="前の月へ">‹</button><button class="cal-nav next" data-nav="1" aria-label="次の月へ">›</button><div class="cal strip" id="cal">`+CAL_ORDER.map(m=>{
+      const evs=list.filter(e=>e.month===m);
+      return `<div class="mon ${m===nowM?'now':''}" data-m="${m}"><h4>${m}<small>月</small>${m===nowM?'<em>今月</em>':''}</h4>`+
+        (evs.length?evs.map(e=>`<button class="ev" data-pro="${esc(e.id)}"><b>${esc(e.when)}</b><span>${esc(e.name)}</span><small>${esc(e.program)}</small>${e.young?'<i>若手向け</i>':''}</button>`).join(""):'<div class="none">—</div>')+`</div>`;
+    }).join("")+`</div></div>`+
+    `<p class="cal-note">締切は2026年に公式で確認した日付です。毎年変わるので、応募前に必ず公式で確認を。（最終確認：${dot(PRO.updated)}）</p>`;
+  const any=PRO.anytime.filter(a=>a.mode===proMode);
+  if(any.length) h+=sec("Selection","締切のない選定・持ち込み")+any.map(a=>`<button class="any" data-any="${a.id}"><b>${esc(a.name)} ›</b><small>${esc(a.note)}</small></button>`).join("");
+  if(proMode==='individual') h+=sec("Make & Sell","つくって売る")+PRO.make.map(m=>`<div class="pro-box"><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p></div>`).join("");
+  h+=sec("Voices","先輩の話")+`<p class="pro-intro">卒業生の副業・受賞の体験談を準備中です。</p>`;
+  $("#main").innerHTML=h+swipeHint();
+  document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
+  $("#main").querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{proMode=b.dataset.pm;renderMain();});
+  $("#main").querySelectorAll("[data-pro]").forEach(b=>b.onclick=()=>openPro(b.dataset.pro));
+  $("#main").querySelectorAll("[data-any]").forEach(b=>b.onclick=()=>openPro(b.dataset.any));
+  const cal=$("#cal"); if(cal){const t=cal.querySelector(`[data-m="${nowM}"]`); if(t) cal.scrollLeft=t.offsetLeft-18;
+    const navs=$("#main").querySelectorAll("[data-nav]");
+    const upd=()=>navs.forEach(b=>{const d=+b.dataset.nav; b.disabled=d<0?cal.scrollLeft<=2:cal.scrollLeft+cal.clientWidth>=cal.scrollWidth-2;});
+    navs.forEach(b=>b.onclick=()=>cal.scrollBy({left:+b.dataset.nav*Math.max(164,cal.clientWidth*0.8),behavior:"smooth"}));
+    cal.addEventListener("scroll",upd,{passive:true}); upd();}
+}
+function openPro(id){
+  if(!PRO) return; const e=[...PRO.awards,...PRO.anytime].find(x=>x.id===id); if(!e) return;
+  const kind=e.mode==='company'?"会社として":"個人として";
+  openSheet(`<span class="cat">Pro｜${kind}</span><h2>${esc(e.name)}${e.program?'<br>'+esc(e.program):''}</h2>
+    ${e.when?`<div class="big-cd"><span class="pill cd">締切 ${esc(e.when)}</span>${e.young?'<span class="pill">若手向け</span>':''}</div>`:''}
+    <ul><li>${esc(e.note)}</li>${e.young?`<li>${esc(e.young)}</li>`:''}</ul>
+    <div class="src"><small>出典：${esc(e.source)}</small><a class="go" href="${esc(e.url)}" target="_blank" rel="noopener">公式サイトへ ↗</a></div>`,"var(--pro)");
+}
 /* ---- 12か月カレンダー（昨年の締切） ---- */
 const CAL_ORDER=[4,5,6,7,8,9,10,11,12,1,2,3];
 function calBlock(){
@@ -500,6 +549,7 @@ function openCareer(id){
 
 function renderMain(){
   if(current==="lib"){ renderLib(); return; }
+  if(current==="pro"){ renderPro(); return; }
   const items=DATA.items.filter(it=>(current==="all"||it.cat===current)&&!(current==="compe"&&whoMode!=="all"&&(it.who||"open")!==whoMode));
   let h="";
   if(current==="all"){
@@ -620,9 +670,10 @@ function openAbout(){
 $("#aboutBtn").onclick=openAbout;
 
 const libP=fetch("library.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{LIB=d;}).catch(()=>{});
+const proP=fetch("pro.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRO=d;}).catch(()=>{});
 const carP=fetch("career.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CAREER=d;}).catch(()=>{});
 fetch("news.json",{cache:"no-store"}).then(r=>r.json()).then(async d=>{
-  DATA=d; await libP; await carP; $("#issue").textContent=(d.issueLabel||"").replace("号"," 号"); renderTabs(); renderMain();
+  DATA=d; await libP; await carP; await proP; $("#issue").textContent=(d.issueLabel||"").replace("号"," 号"); renderTabs(); renderMain();
 }).catch(()=>{$("#main").innerHTML='<div class="err">データを読み込めませんでした。時間をおいて再読み込みしてください。</div>';});
 </script>
 </body>
