@@ -287,7 +287,7 @@ const CATS = {
   material:{en:"Material",ja:"素材・技術",c:"var(--material)"},
   ai:{en:"AI",ja:"AI×デザイン",c:"var(--ai)"},
   job:{en:"Career",ja:"就活",c:"var(--job)"},
-  pro:{en:"Pro",ja:"若手デザイナー",c:"var(--pro)"},
+  pro:{en:"Pro",ja:"デザイナー向け",c:"var(--pro)"},
   lib:{en:"Library",ja:"ライブラリ",c:"var(--lib)"}
 };
 let LIB=null, CAREER=null, PRO=null, proMode='company', calMode='intern', whoMode='all';
@@ -459,10 +459,10 @@ $("#sbtn").onclick=openSearch; $("#sclose").onclick=closeSearch;
 $("#sq").addEventListener("input",runSearch);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch()});
 
-/* ---- Pro（若手デザイナー）：副業・アワード ---- */
+/* ---- Pro（デザイナー向け）：副業・アワード ---- */
 function renderPro(){
   const c=CATS.pro;
-  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Pro<span>.</span></div><p>卒業後の若手デザイナーへ。副業の始め方と、作品を発表する場（毎週の更新とは別の固定ページ）</p></div>`;
+  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Pro<span>.</span></div><p>デザイナー向け<br>副業の始め方と、作品を発表する場について</p></div>`;
   if(!PRO){ $("#main").innerHTML=h+'<div class="err">ページを読み込めませんでした。</div>'+swipeHint(); return; }
   h+=sec("Side Job","副業を始めるなら")+PRO.side.map(b=>`<div class="pro-box"><h3>${esc(b.title)}</h3><p>${esc(b.lead)}</p><ul>${b.rows.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")+`<p class="note">${esc(PRO.sideNote)}</p>`;
   const list=PRO.awards.filter(a=>a.mode===proMode), nowM=new Date(Date.now()+9*3600e3).getUTCMonth()+1;
@@ -478,7 +478,6 @@ function renderPro(){
   const any=PRO.anytime.filter(a=>a.mode===proMode);
   if(any.length) h+=sec("Selection","締切のない選定・持ち込み")+any.map(a=>`<button class="any" data-any="${a.id}"><b>${esc(a.name)} ›</b><small>${esc(a.note)}</small></button>`).join("");
   if(proMode==='individual') h+=sec("Make & Sell","つくって売る")+PRO.make.map(m=>`<div class="pro-box"><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p></div>`).join("");
-  h+=sec("Voices","先輩の話")+`<p class="pro-intro">卒業生の副業・受賞の体験談を準備中です。</p>`;
   $("#main").innerHTML=h+swipeHint();
   document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
   $("#main").querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{proMode=b.dataset.pm;renderMain();});
