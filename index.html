@@ -6,12 +6,12 @@
 <title>PRODA.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#fff; --ink:#000; --ink2:#2f2f2f; --sub:#919191; --line:rgba(47,47,47,.12); --tag:#ececec;
-    --lib:#5a5a5a; --news:#d1597b; --compe:#44b0b0; --event:#54ac6d; --material:#f19753; --ai:#7d64c6; --job:#2f2f2f; --pro:#3d6fb6;
-    --en:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+    --bg:#fff; --ink:#0E1A2B; --ink2:#2A3646; --sub:#7C8898; --line:rgba(14,26,43,.12); --tag:#E9EEF5;
+    --lib:#5B6B80; --news:#FF5A1F; --compe:#1E4FD9; --event:#0A8F78; --material:#C98A00; --ai:#3D2BB8; --job:#0E1A2B; --pro:#6C7A8C;
+    --en:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
     --ja:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -19,16 +19,15 @@
     letter-spacing:.04em;-webkit-font-smoothing:antialiased}
   body.lock{overflow:hidden}
   .wrap{max-width:560px;margin:0 auto;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-  .en{font-family:var(--en);letter-spacing:-.03em}
+  .en{font-family:var(--en);letter-spacing:0}
 
   /* header */
   header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);
     border-bottom:1px solid var(--line)}
   .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}
-  .logo{font-family:var(--en);font-weight:800;font-size:22px;letter-spacing:-.04em;line-height:1}
+  .logo{font-family:var(--en);font-weight:700;font-size:22px;letter-spacing:0;line-height:1}
   .logo .wm{white-space:nowrap}
-  .logo .o{display:inline-block;width:.8em;height:.8em;border:.17em solid currentColor;border-radius:50%;box-sizing:border-box;margin:0 .02em 0 .03em;vertical-align:-.04em}
   .logo .dt{color:var(--news)}
   .logo .beta{font-family:var(--en);font-weight:600;font-size:10px;letter-spacing:0;color:var(--sub);margin-left:7px;vertical-align:2px;white-space:nowrap}
   header .logo{font-size:44px}
@@ -40,7 +39,7 @@
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:0 0 auto;border:0;border-radius:4px;padding:7px 12px 6px;background:var(--tag);color:var(--ink);
     cursor:pointer;text-align:left;line-height:1.1}
-  .tab b{display:block;font-family:var(--en);font-weight:700;font-size:14px;letter-spacing:-.02em}
+  .tab b{display:block;font-family:var(--en);font-weight:700;font-size:14px;letter-spacing:0}
   .tab small{display:block;font-size:9px;color:#666;margin-top:2px;letter-spacing:.02em}
   .tab[aria-pressed="true"]{background:var(--ink);color:#fff}
   .tab[aria-pressed="true"] small{color:#bbb}
@@ -53,13 +52,13 @@
 
   /* section heads (EN big + JA small) */
   .sec{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px}
-  .sec .e{font-family:var(--en);font-weight:800;font-size:30px;letter-spacing:-.045em;line-height:1}
+  .sec .e{font-family:var(--en);font-weight:700;font-size:30px;letter-spacing:0;line-height:1}
   .sec .j{font-size:11px;color:var(--sub);font-weight:700}
   .sec.big .e{font-size:54px}
 
   /* hero */
   .hero{padding:26px 0 4px}
-  .hero .e{font-family:var(--en);font-weight:800;font-size:32px;line-height:.92;letter-spacing:-.055em}
+  .hero .e{font-family:var(--en);font-weight:700;font-size:32px;line-height:.92;letter-spacing:0}
   .hero .e span{color:var(--c,var(--news))}
   .hero p{font-size:12px;color:var(--sub);margin:12px 0 0;font-weight:700}
 
@@ -75,7 +74,7 @@
   .strip{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
   .strip::-webkit-scrollbar{display:none}
   .dl{flex:0 0 auto;width:168px;padding:14px 14px 12px;cursor:pointer;background:var(--tag);border-radius:4px}
-  .dl .d{font-family:var(--en);font-weight:800;font-size:34px;letter-spacing:-.05em;line-height:1;color:var(--ink)}
+  .dl .d{font-family:var(--en);font-weight:700;font-size:34px;letter-spacing:0;line-height:1;color:var(--ink)}
   .dl .d small{font-size:12px;letter-spacing:0;margin-left:3px;font-family:var(--ja);font-weight:700}
   .dl.hot .d{color:var(--news)}
   .dl .t{font-size:12px;font-weight:700;margin-top:8px;line-height:1.45;
@@ -87,7 +86,7 @@
   .card{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
   .card:active{opacity:.6}
   .thumb{flex:0 0 72px;height:72px;background:var(--c);color:#fff;display:flex;align-items:flex-end;padding:7px 8px}
-  .thumb span{font-family:var(--en);font-weight:800;font-size:15px;letter-spacing:-.03em;line-height:1}
+  .thumb span{font-family:var(--en);font-weight:700;font-size:15px;letter-spacing:0;line-height:1}
   .body{min-width:0;flex:1}
   .card h3{font-size:15.5px;line-height:1.5;margin:0;font-weight:700;letter-spacing:.03em}
   .card p{font-size:12.5px;line-height:1.6;color:#555;margin:4px 0 0;
@@ -132,14 +131,14 @@
   .go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--ink);color:#fff;font-weight:700;font-size:13px;
     padding:11px 16px;border-radius:999px;white-space:nowrap}
   .rule{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
-  .rule .n{flex:0 0 auto;font-family:var(--en);font-weight:800;font-size:22px;letter-spacing:-.04em;color:var(--c);width:30px;line-height:1.1}
+  .rule .n{flex:0 0 auto;font-family:var(--en);font-weight:700;font-size:22px;letter-spacing:0;color:var(--c);width:30px;line-height:1.1}
   .rule b{display:block;font-size:14.5px;line-height:1.5}
   .rule span{display:block;font-size:13px;line-height:1.7;color:#4a4a52;margin-top:3px}
   .rule .tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
   .rule .tools em{font-style:normal;font-size:11px;font-weight:700;background:var(--tag);padding:4px 7px 3px;border-radius:4px}
   .ok{margin:16px 0 0;background:var(--tag);padding:16px;font-size:13.5px;line-height:1.75;font-weight:700}
   .combo{margin:16px 0 0;border:1px solid var(--ink);padding:16px}
-  .combo .e{font-family:var(--en);font-weight:800;font-size:26px;letter-spacing:-.04em}
+  .combo .e{font-family:var(--en);font-weight:700;font-size:26px;letter-spacing:0}
   .combo ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.9}
   .sheet .combo ol li{padding:2px 0;border:0;font-size:13.5px;line-height:1.8}
   .sheet .combo ol li:before{display:none}
@@ -161,7 +160,7 @@
   .cal::-webkit-scrollbar{display:none}
   .mon{flex:0 0 156px;scroll-snap-align:start;background:var(--tag);border-radius:4px;padding:10px 10px 12px;min-height:180px}
   .mon.now{background:#fff;box-shadow:0 0 0 2px var(--ink) inset}
-  .mon h4{margin:0 0 8px;font-family:var(--en);font-weight:800;font-size:26px;letter-spacing:-.04em;line-height:1}
+  .mon h4{margin:0 0 8px;font-family:var(--en);font-weight:700;font-size:26px;letter-spacing:0;line-height:1}
   .mon h4 small{font-family:var(--ja);font-size:11px;font-weight:700;letter-spacing:0;margin-left:2px}
   .mon h4 em{font-style:normal;font-family:var(--ja);font-size:10px;font-weight:700;background:var(--ink);color:#fff;border-radius:3px;padding:2px 5px;margin-left:6px;vertical-align:4px;letter-spacing:0}
   .ev{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:4px;padding:8px 9px;margin-top:6px;cursor:pointer;font:inherit;color:var(--ink)}
@@ -200,7 +199,7 @@
   .sheet .co a{color:var(--ink)}
   .sheet .go.ig{display:inline-flex;align-items:center;gap:8px}
   .sheet .go.ig img{width:18px;height:18px}
-  .sheet h3{font-family:var(--en);font-size:15px;font-weight:800;margin:22px 0 6px;letter-spacing:-.01em}
+  .sheet h3{font-family:var(--en);font-size:15px;font-weight:700;margin:22px 0 6px;letter-spacing:0}
   footer .logo{font-size:30px;color:var(--ink);margin-bottom:8px}
   .err{padding:40px 0;text-align:center;color:var(--sub);font-size:14px}
 
@@ -256,15 +255,15 @@
 <div class="wrap">
   <header>
     <div class="bar">
-      <div class="logo"><span class="wm" role="img" aria-label="PRODA.">PR<span class="o"></span>DA<span class="dt">.</span></span><span class="beta">Beta ver. by CROG Inc.</span></div>
+      <div class="logo"><span class="wm" role="img" aria-label="PRODA.">PRODA<span class="dt">.</span></span><span class="beta">Beta ver. by CROG Inc.</span></div>
       <div class="bar-r"><div class="issue" id="issue"></div>
-        <button class="sbtn" id="sbtn" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+        <button class="sbtn" id="sbtn" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="カテゴリ"></nav>
   </header>
   <main id="main"><div class="err">読み込み中…</div></main>
   <footer>
-    <div class="logo"><span class="wm" role="img" aria-label="PRODA.">PR<span class="o"></span>DA<span class="dt">.</span></span><span class="beta">Beta ver. by CROG Inc.</span></div>
+    <div class="logo"><span class="wm" role="img" aria-label="PRODA.">PRODA<span class="dt">.</span></span><span class="beta">Beta ver. by CROG Inc.</span></div>
     プロダクトデザインを学ぶ人のための週刊ニュース。<br>
     情報は毎週自動で集めています。応募・来場の前に、必ず公式サイトで最新情報を確認してください。<br>
     <button class="about-link" id="aboutBtn">About us →</button>
