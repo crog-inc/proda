@@ -506,7 +506,7 @@ function calBlock(){
     `<div class="cal-wrap"><button class="cal-nav prev" data-nav="-1" aria-label="前の月へ">‹</button><button class="cal-nav next" data-nav="1" aria-label="次の月へ">›</button><div class="cal strip" id="cal">`+CAL_ORDER.map(m=>{
       const evs=list.filter(e=>e.month===m);
       return `<div class="mon ${m===nowM?'now':''}" data-m="${m}"><h4>${m}<small>月</small>${m===nowM?'<em>今月</em>':''}</h4>`+
-        (evs.length?evs.map(e=>`<button class="ev" data-cal-id="${esc(e.id)}"><b>${esc(e.when)}</b><span>${esc(e.company)}</span><small>${esc(e.program)}</small>${e.grade2?'<i>2年生OK</i>':''}</button>`).join(""):'<div class="none">—</div>')+`</div>`;
+        (evs.length?evs.map(e=>`<button class="ev" data-cal-id="${esc(e.id)}"><b>${esc(e.when)}</b><span>${esc(e.company)}</span><small>${esc(e.program)}</small>${e.grade2?'<i>低学年OK</i>':''}</button>`).join(""):'<div class="none">—</div>')+`</div>`;
     }).join("")+`</div></div>`+
     `<p class="cal-note">締切は昨年（一部は一昨年）の実績です。毎年ほぼ同じ時期ですが、日付は変わるので必ず公式で確認を。${calMode==='main'?'デザイン職の本選考は公開情報が少ないので、大学に届いた情報を順次追加します。':''}（最終確認：${dot(CAREER.updated)}）</p>`;
   return h;
@@ -539,7 +539,7 @@ function openCareer(id){
   if(!CAREER) return; const e=[...CAREER.intern,...CAREER.main].find(x=>x.id===id); if(!e) return;
   const kind=CAREER.intern.includes(e)?"インターン":"本選考";
   openSheet(`<span class="cat">Career｜${kind}</span><h2>${esc(e.company)}<br>${esc(e.program)}</h2>
-    <div class="big-cd"><span class="pill cd">締切 ${esc(e.when)}（${esc(e.year)}）</span>${e.grade2?'<span class="pill">2年生OK</span>':''}</div>
+    <div class="big-cd"><span class="pill cd">締切 ${esc(e.when)}（${esc(e.year)}）</span>${e.grade2?'<span class="pill">低学年OK</span>':''}</div>
     <ul><li>開催：${esc(e.held)}</li><li>対象：${esc(e.target)}</li><li>${esc(e.note)}</li></ul>
     <div class="src"><small>出典：${esc(e.source)}</small><a class="go" href="${esc(e.url)}" target="_blank" rel="noopener">公式・元の記事へ ↗</a></div>`,"var(--job)");
 }
