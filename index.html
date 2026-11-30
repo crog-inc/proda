@@ -45,6 +45,7 @@
   .tab[aria-pressed="true"] small{color:#bbb}
   .tab[aria-pressed="true"] b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
     background:var(--c);margin-right:5px;vertical-align:1px}
+  .tab[data-k="all"] b:before{display:none}
 
   main{padding:0 18px;transition:transform .22s ease,opacity .22s ease;touch-action:pan-y}
   main.out-l{transform:translateX(-24px);opacity:0}
