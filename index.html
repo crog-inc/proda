@@ -37,10 +37,10 @@
     border:1px solid var(--ink);padding:4px 8px;border-radius:999px}
   .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 12px;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:0 0 auto;border:0;border-radius:4px;padding:7px 12px 6px;background:var(--tag);color:var(--ink);
+  .tab{flex:0 0 auto;border:0;border-radius:4px;padding:11px 15px 10px;background:var(--tag);color:var(--ink);
     cursor:pointer;text-align:left;line-height:1.1}
-  .tab b{display:block;font-family:var(--en);font-weight:700;font-size:14px;letter-spacing:0}
-  .tab small{display:block;font-size:9px;color:#666;margin-top:2px;letter-spacing:.02em}
+  .tab b{display:block;font-family:var(--en);font-weight:700;font-size:17px;letter-spacing:0}
+  .tab small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .tab[aria-pressed="true"]{background:var(--ink);color:#fff}
   .tab[aria-pressed="true"] small{color:#bbb}
   .tab[aria-pressed="true"] b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
@@ -291,6 +291,8 @@ const CATS = {
 };
 let LIB=null, CAREER=null, PRO=null, proMode='company', calMode='intern', whoMode='all';
 const ORDER=Object.keys(CATS);
+/* 号の表記：日付から英語の曜日略記で作る（例：12/3 Thu） */
+function issueEn(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec((d&&d.issue)||"");if(!m)return (d&&d.issueLabel)||"";const t=new Date(+m[1],+m[2]-1,+m[3]);return `${+m[2]}/${+m[3]} ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][t.getDay()]}`;}
 
 /* ---- 固定コンテンツ（毎週の自動更新では変わらない） ---- */
 const AI_RULES=[
@@ -550,7 +552,7 @@ function renderMain(){
   const items=DATA.items.filter(it=>(current==="all"||it.cat===current)&&!(current==="compe"&&whoMode!=="all"&&(it.who||"open")!==whoMode));
   let h="";
   if(current==="all"){
-    h+=`<div class="hero"><div class="e">Weekly<br>News<span>.</span></div><p>${esc(DATA.issueLabel||"")}｜プロダクトデザインの今週</p></div>`;
+    h+=`<div class="hero"><div class="e">Weekly<br>News<span>.</span></div><p>${esc(issueEn(DATA))}｜プロダクトデザインの今週</p></div>`;
     const q=DATA.question;
     h+=sec("Question","今週の問い")+`<div class="q" id="qcard"><div class="k">QUESTION OF THE WEEK</div><h2>${esc(q.title)}</h2><div class="more"><i>→</i>タップしてヒントを見る</div></div>`;
     const dls=DATA.items.filter(it=>it.deadline&&daysLeft(it.deadline)>=0).sort((a,b)=>a.deadline<b.deadline?-1:1);
@@ -671,7 +673,7 @@ const libP=fetch("library.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{L
 const proP=fetch("pro.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRO=d;}).catch(()=>{});
 const carP=fetch("career.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CAREER=d;}).catch(()=>{});
 fetch("news.json",{cache:"no-store"}).then(r=>r.json()).then(async d=>{
-  DATA=d; await libP; await carP; await proP; $("#issue").textContent=(d.issueLabel||"").replace("号"," 号"); renderTabs(); renderMain();
+  DATA=d; await libP; await carP; await proP; $("#issue").textContent=issueEn(d); renderTabs(); renderMain();
 }).catch(()=>{$("#main").innerHTML='<div class="err">データを読み込めませんでした。時間をおいて再読み込みしてください。</div>';});
 </script>
 </body>
