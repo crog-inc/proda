@@ -478,12 +478,13 @@ function renderPro(){
     `<p class="cal-note">締切は2026年に公式で確認した日付です。毎年変わるので、応募前に必ず公式で確認を。（最終確認：${dot(PRO.updated)}）</p>`;
   const any=PRO.anytime.filter(a=>a.mode===proMode);
   if(any.length) h+=sec("Selection","締切のない選定・持ち込み")+any.map(a=>`<button class="any" data-any="${a.id}"><b>${esc(a.name)} ›</b><small>${esc(a.note)}</small></button>`).join("");
-  if(proMode==='individual') h+=sec("Make & Sell","つくって売る")+PRO.make.map(m=>`<div class="pro-box"><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p></div>`).join("");
+  h+=sec("Make & Sell","つくって売る")+PRO.make.map(m=>`<div class="pro-box"><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p>${m.lib?`<a class="go" href="#" data-lib="${esc(m.lib)}">${esc(m.libLabel||"比較表を見る")} →</a>`:""}</div>`).join("");
   $("#main").innerHTML=h+swipeHint();
   document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
   $("#main").querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{proMode=b.dataset.pm;renderMain();});
   $("#main").querySelectorAll("[data-pro]").forEach(b=>b.onclick=()=>openPro(b.dataset.pro));
   $("#main").querySelectorAll("[data-any]").forEach(b=>b.onclick=()=>openPro(b.dataset.any));
+  $("#main").querySelectorAll("[data-lib]").forEach(el=>el.onclick=e=>{e.preventDefault();openLib(el.dataset.lib);});
   const cal=$("#cal"); if(cal){const t=cal.querySelector(`[data-m="${nowM}"]`); if(t) cal.scrollLeft=t.offsetLeft-18;
     const navs=$("#main").querySelectorAll("[data-nav]");
     const upd=()=>navs.forEach(b=>{const d=+b.dataset.nav; b.disabled=d<0?cal.scrollLeft<=2:cal.scrollLeft+cal.clientWidth>=cal.scrollWidth-2;});
