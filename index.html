@@ -338,6 +338,7 @@ function renderTabs(){
 }
 function go(k,dir){
   if(k===current)return;
+  pushNav(k,null);
   const m=$("#main"); if(!dir) dir=ORDER.indexOf(k)>ORDER.indexOf(current)?1:-1;
   m.classList.add(dir>0?"out-l":"out-r");
   setTimeout(()=>{current=k;renderTabs();renderMain();window.scrollTo({top:0});m.classList.remove("out-l","out-r");},180);
@@ -604,11 +605,21 @@ function openSheet(html,color){
   s.querySelector(".x").onclick=closeSheet;
   s.querySelectorAll("[data-jump]").forEach(b=>b.onclick=e=>{e.preventDefault();openItem(b.dataset.jump)});
 }
-function closeSheet(){$("#sheet").classList.remove("on");$("#ov").classList.remove("on");document.body.classList.remove("lock");}
+function closeSheetRaw(){$("#sheet").classList.remove("on");$("#ov").classList.remove("on");document.body.classList.remove("lock");}
+/* ---- アドレスにタブと記事を残す（裏でのアクセス集計・リンク共有のため） ---- */
+let NAV=false;
+const TAB_OUT={job:"career"}, tabIn=v=>({career:"job"}[v]||v);
+function urlFor(tab,item){const p=new URLSearchParams();if(tab&&tab!=="all")p.set("tab",TAB_OUT[tab]||tab);if(item)p.set("item",item);const q=p.toString();return location.pathname+(q?"?"+q:"");}
+function pushNav(tab,item){if(NAV)return;try{history.pushState({tab:tab,item:item||null},"",urlFor(tab,item));}catch(e){}}
+function closeSheet(){const st=history.state;if(!NAV&&st&&st.item){history.back();}else{closeSheetRaw();}}
+window.addEventListener("popstate",()=>{if(!DATA)return;NAV=true;const p=new URLSearchParams(location.search);const t=CATS[tabIn(p.get("tab"))]?tabIn(p.get("tab")):"all",it=p.get("item");
+  if(t!==current){current=t;renderTabs();renderMain();window.scrollTo({top:0});}
+  if(it&&DATA.items.find(x=>x.id===it))openItem(it);else closeSheetRaw();NAV=false;});
 $("#ov").onclick=closeSheet; document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 function openItem(id){
   const it=DATA.items.find(x=>x.id===id); if(!it)return;
+  pushNav(current,id);
   const c=CATS[it.cat]||CATS.news, cd=cdText(it);
   const pills=[cd?`<span class="pill cd">${esc(cd)}${it.deadline?`（${md(it.deadline)}）`:""}</span>`:"",
     it.prize?`<span class="pill prize">${esc(it.prize)}</span>`:"",
@@ -672,7 +683,8 @@ function openAbout(){
     <p class="about-p">掲載内容の誤りのご指摘、掲載記事の修正・削除のご依頼、イベント・コンペ・インターン情報の掲載のご相談は、CROGのお問い合わせページからご連絡ください。確認のうえ、すみやかに対応します。</p>
     <a class="go" href="https://www.crog.co.jp/contact" target="_blank" rel="noopener">お問い合わせ ↗</a>
     <h3>External services</h3>
-    <p class="about-p">文字の表示に Google Fonts（Google LLC）を使っています。ページを開くと、表示に必要な範囲で、IPアドレスやブラウザの種類などの情報が Google に送られます。PRODD. 自体は、アクセス解析や Cookie による利用者情報の収集をしていません。Google での扱いは <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシーポリシー</a> をご覧ください。</p>`,"var(--ink)");
+    <p class="about-p">文字の表示に Google Fonts（Google LLC）を使っています。ページを開くと、表示に必要な範囲で、IPアドレスやブラウザの種類などの情報が Google に送られます。詳しくは <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシーポリシー</a> をご覧ください。</p>
+    <p class="about-p">どのメニューや記事がよく読まれているかを知るために、Cloudflare Web Analytics（Cloudflare, Inc.）を使っています。Cookie は使わず、個人を特定する情報も集めていません。送られるのは、開いたページのアドレス、どこから来たか、ブラウザや端末の種類、表示にかかった時間などです。集計した数字は、サイトの改善と、運営の参考にだけ使います。詳しくは <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</p>`,"var(--ink)");
 }
 $("#aboutBtn").onclick=openAbout;
 
@@ -680,8 +692,15 @@ const libP=fetch("library.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{L
 const proP=fetch("pro.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRO=d;}).catch(()=>{});
 const carP=fetch("career.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CAREER=d;}).catch(()=>{});
 fetch("news.json",{cache:"no-store"}).then(r=>r.json()).then(async d=>{
-  DATA=d; await libP; await carP; await proP; $("#issue").textContent=issueEn(d); renderTabs(); renderMain();
+  DATA=d; await libP; await carP; await proP; $("#issue").textContent=issueEn(d);
+  const qp=new URLSearchParams(location.search); if(CATS[tabIn(qp.get("tab"))]) current=tabIn(qp.get("tab"));
+  try{history.replaceState({tab:current,item:null},"",urlFor(current));}catch(e){}
+  renderTabs(); renderMain();
+  const qi=qp.get("item"); if(qi&&DATA.items.find(x=>x.id===qi)){pushNav(current,qi);NAV=true;openItem(qi);NAV=false;}
 }).catch(()=>{$("#main").innerHTML='<div class="err">データを読み込めませんでした。時間をおいて再読み込みしてください。</div>';});
+/* ---- アクセス集計（Cookieなし・prodd.jp のときだけ） ---- */
+const CF_TOKEN="cdc33ff275754190aeeda8bfb57d26ef";
+if(location.hostname==="prodd.jp"&&!CF_TOKEN.startsWith("__")){const b=document.createElement("script");b.defer=true;b.src="https://static.cloudflareinsights.com/beacon.min.js";b.setAttribute("data-cf-beacon",JSON.stringify({token:CF_TOKEN,spa:true}));document.head.appendChild(b);}
 </script>
 </body>
 </html>
