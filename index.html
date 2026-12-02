@@ -608,11 +608,18 @@ function openSheet(html,color){
 function closeSheetRaw(){$("#sheet").classList.remove("on");$("#ov").classList.remove("on");document.body.classList.remove("lock");}
 /* ---- アドレスにタブと記事を残す（裏でのアクセス集計・リンク共有のため） ---- */
 let NAV=false;
+const PATHNAV=location.hostname==="prodd.jp", BASE=PATHNAV?"/":"";
 const TAB_OUT={job:"career"}, tabIn=v=>({career:"job"}[v]||v);
-function urlFor(tab,item){const p=new URLSearchParams();if(tab&&tab!=="all")p.set("tab",TAB_OUT[tab]||tab);if(item)p.set("item",item);const q=p.toString();return location.pathname+(q?"?"+q:"");}
+function urlFor(tab,item){const tn=TAB_OUT[tab]||tab;
+  if(PATHNAV){ if(item) return "/"+(tab&&tab!=="all"?tn:"all")+"/"+encodeURIComponent(item); return tab&&tab!=="all"?"/"+tn:"/"; }
+  const p=new URLSearchParams();if(tab&&tab!=="all")p.set("tab",tn);if(item)p.set("item",item);const q=p.toString();return location.pathname+(q?"?"+q:"");}
+/* アドレスから「タブ」と「記事」を読む（/career/n1 形式と ?tab= 形式の両方） */
+function readNav(){const q=new URLSearchParams(location.search);let t=q.get("tab"),it=q.get("item");
+  if(PATHNAV){const seg=location.pathname.split("/").filter(Boolean);if(seg[0]){t=seg[0];it=seg[1]?decodeURIComponent(seg[1]):it;}}
+  t=tabIn(t);return {t:CATS[t]?t:"all",it:it};}
 function pushNav(tab,item){if(NAV)return;try{history.pushState({tab:tab,item:item||null},"",urlFor(tab,item));}catch(e){}}
 function closeSheet(){const st=history.state;if(!NAV&&st&&st.item){history.back();}else{closeSheetRaw();}}
-window.addEventListener("popstate",()=>{if(!DATA)return;NAV=true;const p=new URLSearchParams(location.search);const t=CATS[tabIn(p.get("tab"))]?tabIn(p.get("tab")):"all",it=p.get("item");
+window.addEventListener("popstate",()=>{if(!DATA)return;NAV=true;const nv=readNav(),t=nv.t,it=nv.it;
   if(t!==current){current=t;renderTabs();renderMain();window.scrollTo({top:0});}
   if(it&&DATA.items.find(x=>x.id===it))openItem(it);else closeSheetRaw();NAV=false;});
 $("#ov").onclick=closeSheet; document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
@@ -673,7 +680,7 @@ function openAbout(){
     </ul>
     <h3>Instagram</h3>
     <p class="about-p">運営しているCROGのInstagramでは、日々のプロダクトデザインの仕事や、PRODD.の更新のお知らせを投稿しています。気になったら、のぞいてみてください。</p>
-    <a class="go ig" href="https://www.instagram.com/crog.inc/" target="_blank" rel="noopener"><img src="ig.png" alt="">@crog.inc ↗</a>
+    <a class="go ig" href="https://www.instagram.com/crog.inc/" target="_blank" rel="noopener"><img src="/ig.png" alt="" onerror="this.onerror=null;this.src='ig.png'">@crog.inc ↗</a>
     <h3>Company</h3>
     <table class="co">
       <tr><th>運営</th><td><a href="https://www.crog.co.jp/" target="_blank" rel="noopener">CROG Inc.</a>（crog.co.jp）</td></tr>
@@ -688,15 +695,15 @@ function openAbout(){
 }
 $("#aboutBtn").onclick=openAbout;
 
-const libP=fetch("library.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{LIB=d;}).catch(()=>{});
-const proP=fetch("pro.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRO=d;}).catch(()=>{});
-const carP=fetch("career.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CAREER=d;}).catch(()=>{});
-fetch("news.json",{cache:"no-store"}).then(r=>r.json()).then(async d=>{
+const libP=fetch(BASE+"library.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{LIB=d;}).catch(()=>{});
+const proP=fetch(BASE+"pro.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRO=d;}).catch(()=>{});
+const carP=fetch(BASE+"career.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CAREER=d;}).catch(()=>{});
+fetch(BASE+"news.json",{cache:"no-store"}).then(r=>r.json()).then(async d=>{
   DATA=d; await libP; await carP; await proP; $("#issue").textContent=issueEn(d);
-  const qp=new URLSearchParams(location.search); if(CATS[tabIn(qp.get("tab"))]) current=tabIn(qp.get("tab"));
+  const nv0=readNav(); current=nv0.t;
   try{history.replaceState({tab:current,item:null},"",urlFor(current));}catch(e){}
   renderTabs(); renderMain();
-  const qi=qp.get("item"); if(qi&&DATA.items.find(x=>x.id===qi)){pushNav(current,qi);NAV=true;openItem(qi);NAV=false;}
+  const qi=nv0.it; if(qi&&DATA.items.find(x=>x.id===qi)){pushNav(current,qi);NAV=true;openItem(qi);NAV=false;}
 }).catch(()=>{$("#main").innerHTML='<div class="err">データを読み込めませんでした。時間をおいて再読み込みしてください。</div>';});
 /* ---- アクセス集計（Cookieなし・prodd.jp のときだけ） ---- */
 const CF_TOKEN="cdc33ff275754190aeeda8bfb57d26ef";
