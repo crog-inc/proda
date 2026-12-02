@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PRODD.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff; --ink:#000; --ink2:#222; --sub:#7C8898; --line:rgba(0,0,0,.12); --tag:#E9EEF5;
+    --lib:#5B6B80; --news:#FF5A1F; --compe:#1E4FD9; --event:#0A8F78; --material:#C98A00; --ai:#3D2BB8; --job:#000; --pro:#6C7A8C;
+    --en:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+    --ja:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ja);font-weight:500;
+    letter-spacing:.04em;-webkit-font-smoothing:antialiased}
+  body.lock{overflow:hidden}
+  .wrap{max-width:560px;margin:0 auto;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  .en{font-family:var(--en);letter-spacing:0}
+
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);
+    border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}
+  .logo{font-family:var(--en);font-weight:700;font-size:22px;letter-spacing:-.03em;line-height:1}
+  .logo .wm{white-space:nowrap}
+  .logo .dt{color:var(--news)}
+  .logo .beta{font-family:var(--en);font-weight:600;font-size:10px;letter-spacing:0;color:var(--sub);margin-left:7px;vertical-align:2px;white-space:nowrap}
+  header .logo{font-size:44px}
+  header .logo .beta{display:block;margin:4px 0 0;font-size:9.5px;vertical-align:0}
+  footer .logo .beta{font-size:11px;vertical-align:4px}
+  .issue{white-space:nowrap;font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:0;color:var(--ink);
+    border:1px solid var(--ink);padding:4px 8px;border-radius:999px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 12px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:0;border-radius:4px;padding:11px 15px 10px;background:var(--tag);color:var(--ink);
+    cursor:pointer;text-align:left;line-height:1.1}
+  .tab b{display:block;font-family:var(--en);font-weight:700;font-size:17px;letter-spacing:0}
+  .tab small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tab[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .tab[aria-pressed="true"] small{color:#bbb}
+  .tab[aria-pressed="true"] b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:var(--c);margin-right:5px;vertical-align:1px}
+  .tab[data-k="all"] b:before{display:none}
+
+  main{padding:0 18px;transition:transform .22s ease,opacity .22s ease;touch-action:pan-y}
+  main.out-l{transform:translateX(-24px);opacity:0}
+  main.out-r{transform:translateX(24px);opacity:0}
+
+  /* section heads (EN big + JA small) */
+  .sec{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px}
+  .sec .e{font-family:var(--en);font-weight:700;font-size:30px;letter-spacing:-.03em;line-height:1}
+  .sec .j{font-size:11px;color:var(--sub);font-weight:700}
+  .sec.big .e{font-size:54px}
+
+  /* hero */
+  .hero{padding:26px 0 4px}
+  .hero .e{font-family:var(--en);font-weight:700;font-size:32px;line-height:.92;letter-spacing:-.03em}
+  .hero .e span{color:var(--c,var(--news))}
+  .hero p{font-size:12px;color:var(--sub);margin:12px 0 0;font-weight:700}
+
+  /* question */
+  .q{background:var(--ink);color:#fff;padding:22px 20px 20px;cursor:pointer;margin:0 -18px}
+  .q .k{font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:0;color:var(--news)}
+  .q h2{font-size:22px;line-height:1.45;margin:10px 0 0;font-weight:900;letter-spacing:.02em}
+  .q .more{margin-top:16px;font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:0;display:flex;align-items:center;gap:8px}
+  .q .more i{display:inline-block;width:28px;height:28px;border:1px solid #fff;border-radius:50%;
+    text-align:center;line-height:26px;font-style:normal}
+
+  /* deadline strip */
+  .strip{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .dl{flex:0 0 auto;width:168px;padding:14px 14px 12px;cursor:pointer;background:var(--tag);border-radius:4px}
+  .dl .d{font-family:var(--en);font-weight:700;font-size:34px;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+  .dl .d small{font-size:12px;letter-spacing:0;margin-left:3px;font-family:var(--ja);font-weight:700}
+  .dl.hot .d{color:var(--news)}
+  .dl .t{font-size:12px;font-weight:700;margin-top:8px;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dl .p{font-size:11px;color:var(--ink2);margin-top:6px;font-weight:700}
+
+  /* list */
+  .list{border-top:1px solid var(--ink)}
+  .card{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .card:active{opacity:.6}
+  .thumb{flex:0 0 72px;height:72px;background:var(--c);color:#fff;display:flex;align-items:flex-end;padding:7px 8px}
+  .thumb span{font-family:var(--en);font-weight:700;font-size:15px;letter-spacing:0;line-height:1}
+  .body{min-width:0;flex:1}
+  .card h3{font-size:15.5px;line-height:1.5;margin:0;font-weight:700;letter-spacing:.03em}
+  .card p{font-size:12.5px;line-height:1.6;color:#555;margin:4px 0 0;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+  .pill{font-size:10.5px;font-weight:700;padding:4px 7px 3px;border-radius:4px;background:var(--tag);color:var(--ink);letter-spacing:.02em;line-height:1.2}
+  .pill.cd{background:var(--ink);color:#fff}
+  .pill.prize{background:transparent;box-shadow:0 0 0 1px var(--ink) inset}
+  .date{font-family:var(--en);font-size:12px;color:var(--sub);font-weight:600;letter-spacing:0}
+
+  /* feature blocks */
+  .feat{display:block;width:100%;text-align:left;border:0;padding:20px;cursor:pointer;color:#fff;background:var(--c);margin-bottom:10px;font:inherit}
+  .feat .k{font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:0;opacity:.9}
+  .feat h2{font-size:19px;line-height:1.5;margin:8px 0 6px;font-weight:900;letter-spacing:.02em}
+  .feat p{font-size:12.5px;line-height:1.7;margin:0;opacity:.95}
+  .feat .more{margin-top:14px;font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:0}
+  .feat.light{background:var(--tag);color:var(--ink)}
+
+  /* sheet */
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .ov.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:560px;margin:0 auto;background:#fff;
+    border-radius:10px 10px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .26s ease;
+    padding:12px 22px calc(28px + env(safe-area-inset-bottom))}
+  .sheet.on{transform:none}
+  .grab{width:36px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 14px}
+  .x{position:absolute;right:14px;top:14px;border:1px solid var(--ink);background:#fff;width:34px;height:34px;border-radius:50%;
+    font-size:14px;cursor:pointer;color:var(--ink)}
+  .sheet .cat{display:inline-flex;align-items:center;gap:6px;font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:0}
+  .sheet .cat:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+  .sheet h2{font-size:21px;line-height:1.5;margin:10px 0 6px;font-weight:900;letter-spacing:.02em}
+  .big-cd{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .sheet .lead{font-size:14px;line-height:1.8;color:#333;margin:0 0 14px}
+  .sheet ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}
+  .sheet li{position:relative;padding:11px 0 11px 18px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.7}
+  .sheet li:before{content:"";position:absolute;left:2px;top:20px;width:6px;height:6px;background:var(--c)}
+  .ask{margin:18px 0 0;background:var(--ink);color:#fff;padding:16px}
+  .ask b{display:block;font-family:var(--en);font-size:12px;letter-spacing:0;color:var(--news);margin-bottom:6px}
+  .ask span{font-size:15px;font-weight:700;line-height:1.6}
+  .src{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
+  .src small{color:var(--sub);font-size:11.5px}
+  .go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--ink);color:#fff;font-weight:700;font-size:13px;
+    padding:11px 16px;border-radius:999px;white-space:nowrap}
+  .rule{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .rule .n{flex:0 0 auto;font-family:var(--en);font-weight:700;font-size:22px;letter-spacing:0;color:var(--c);width:30px;line-height:1.1}
+  .rule b{display:block;font-size:14.5px;line-height:1.5}
+  .rule span{display:block;font-size:13px;line-height:1.7;color:#4a4a52;margin-top:3px}
+  .rule .tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .rule .tools em{font-style:normal;font-size:11px;font-weight:700;background:var(--tag);padding:4px 7px 3px;border-radius:4px}
+  .ok{margin:16px 0 0;background:var(--tag);padding:16px;font-size:13.5px;line-height:1.75;font-weight:700}
+  .combo{margin:16px 0 0;border:1px solid var(--ink);padding:16px}
+  .combo .e{font-family:var(--en);font-weight:700;font-size:26px;letter-spacing:0}
+  .combo ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.9}
+  .sheet .combo ol li{padding:2px 0;border:0;font-size:13.5px;line-height:1.8}
+  .sheet .combo ol li:before{display:none}
+  .combo p{font-size:12px;color:#555;line-height:1.7;margin:8px 0 0}
+  .note{font-size:11px;color:var(--sub);margin-top:12px;line-height:1.6}
+
+  .swipe-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:26px 0 0;
+    font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:0}
+  .swipe-hint span{flex:1;text-align:center}
+  .dots{display:inline-flex;gap:5px}
+  .dots i{width:5px;height:5px;border-radius:50%;background:#d0d0d0;display:block}
+  .dots i.on{background:var(--ink);width:16px;border-radius:3px}
+
+  /* career calendar */
+  .seg{display:flex;gap:0;border:1px solid var(--ink);border-radius:999px;overflow:hidden;width:max-content;margin:4px 0 12px}
+  .seg button{border:0;background:#fff;font:inherit;font-weight:700;font-size:13px;padding:8px 18px;cursor:pointer;color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .cal{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:0 18px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .cal::-webkit-scrollbar{display:none}
+  .mon{flex:0 0 156px;scroll-snap-align:start;background:var(--tag);border-radius:4px;padding:10px 10px 12px;min-height:180px}
+  .mon.now{background:#fff;box-shadow:0 0 0 2px var(--ink) inset}
+  .mon h4{margin:0 0 8px;font-family:var(--en);font-weight:700;font-size:26px;letter-spacing:0;line-height:1}
+  .mon h4 small{font-family:var(--ja);font-size:11px;font-weight:700;letter-spacing:0;margin-left:2px}
+  .mon h4 em{font-style:normal;font-family:var(--ja);font-size:10px;font-weight:700;background:var(--ink);color:#fff;border-radius:3px;padding:2px 5px;margin-left:6px;vertical-align:4px;letter-spacing:0}
+  .ev{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:4px;padding:8px 9px;margin-top:6px;cursor:pointer;font:inherit;color:var(--ink)}
+  .ev b{display:block;font-size:12px;color:var(--news);font-weight:900}
+  .ev span{display:block;font-size:12.5px;font-weight:700;line-height:1.4;margin-top:2px}
+  .ev small{display:block;font-size:10.5px;color:#666;line-height:1.4;margin-top:2px}
+  .ev i{display:inline-block;font-style:normal;font-size:10px;font-weight:700;background:var(--ink);color:#fff;border-radius:3px;padding:2px 5px;margin-top:5px}
+  .mon .none{font-size:11px;color:#999;margin-top:6px}
+  .pro-box p,.pro-box li,.pro-intro,.any small,.sheet li,.cal-note{text-wrap:pretty}
+  .sheet li,.sheet .lead,.sheet td,.sheet p,.pro-box p,.card p{word-break:auto-phrase;text-wrap:pretty}
+  .pro-box{border-top:1px solid var(--ink);padding:14px 0 4px}
+  .pro-box h3{font-size:16px;font-weight:900;margin:0 0 4px}
+  .pro-box p{font-size:13px;color:var(--sub);line-height:1.7;margin:0 0 8px}
+  .pro-box ul{margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.8}
+  .pro-intro{font-size:13px;line-height:1.75;background:var(--tag);border-radius:4px;padding:10px 12px;margin:0 0 12px}
+  .any{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);padding:12px 0;cursor:pointer}
+  .any b{display:block;font-size:14px}
+  .any small{display:block;font-size:12px;color:var(--sub);line-height:1.6;margin-top:3px}
+  .cal-note{font-size:11px;color:var(--sub);line-height:1.6;margin:6px 0 0}
+  .cal-wrap{position:relative}
+  .cal-nav{display:none}
+  @media (hover:hover) and (pointer:fine){
+    .strip,.tabs{cursor:grab}
+    .strip.drag,.tabs.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+    .strip.drag *,.tabs.drag *{pointer-events:none}
+    .cal-nav{display:flex;position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 18px/1 var(--en);align-items:center;justify-content:center;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .cal-nav:hover{background:var(--ink);color:#fff}
+    .cal-nav[disabled]{opacity:0;pointer-events:none}
+    .cal-nav.prev{left:-6px}.cal-nav.next{right:-6px}
+  }
+  footer{font-size:11px;color:var(--sub);line-height:1.8;padding:30px 18px 0}
+  footer .about-link{display:inline-block;margin-top:12px;font-family:var(--en);font-weight:700;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:1px;cursor:pointer;background:none;border-top:0;border-left:0;border-right:0}
+  .sheet .about-p{font-size:14px;line-height:1.95;color:#222;margin:0 0 12px}
+  .sheet .co{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:13.5px}
+  .sheet .co th{text-align:left;font-weight:700;color:var(--sub);width:6.5em;padding:10px 8px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  .sheet .co td{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.7}
+  .sheet .co a{color:var(--ink)}
+  .sheet .go.ig{display:inline-flex;align-items:center;gap:8px}
+  .sheet .go.ig img{width:18px;height:18px}
+  .sheet h3{font-family:var(--en);font-size:15px;font-weight:700;margin:22px 0 6px;letter-spacing:0}
+  footer .logo{font-size:30px;color:var(--ink);margin-bottom:8px}
+  .err{padding:40px 0;text-align:center;color:var(--sub);font-size:14px}
+
+  /* header right */
+  .bar-r{display:flex;align-items:center;gap:8px}
+  .sbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);background:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0}
+  .sbtn svg{width:16px;height:16px}
+
+  /* library */
+  .lib-search{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--tag);border-radius:4px;
+    padding:14px 14px;font:inherit;font-size:14px;color:#666;cursor:pointer;text-align:left;margin-top:6px}
+  .lib-search svg{width:16px;height:16px;flex:0 0 auto}
+  .lib-jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .lib-jump a{font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:0;color:var(--ink);text-decoration:none;
+    border:1px solid var(--ink);border-radius:999px;padding:5px 11px}
+  .tbl{overflow-x:auto;margin:6px -22px 0;padding:0 22px;-webkit-overflow-scrolling:touch}
+  .tbl table{border-collapse:collapse;font-size:12.5px;line-height:1.55;min-width:100%;letter-spacing:.02em}
+  .tbl th{background:var(--ink);color:#fff;font-weight:700;text-align:left;padding:8px 10px;white-space:nowrap;font-size:11.5px}
+  .tbl td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+  .tbl td.w{min-width:150px}
+  .tbl td.n{white-space:nowrap}
+  .tbl td:first-child,.tbl th:first-child{position:sticky;left:0;z-index:1}
+  .tbl td:first-child{background:#fff;font-weight:700;min-width:108px;max-width:120px;box-shadow:1px 0 0 var(--line)}
+  .tbl tr:nth-child(even) td{background:#fafafa}
+  .tbl tr:nth-child(even) td:first-child{background:#fafafa}
+  .scroll-note{font-size:11px;color:var(--sub);margin:10px 0 0}
+  .tips{margin-top:16px}
+  .tips b{display:block;font-family:var(--en);font-size:12px;letter-spacing:0;margin-bottom:4px;color:var(--c)}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .links a{font-size:12.5px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:1px}
+
+  /* search overlay */
+  .search{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column}
+  .search.on{display:flex}
+  .s-top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--ink);max-width:560px;width:100%;margin:0 auto}
+  .s-top input{flex:1;border:0;background:var(--tag);border-radius:4px;padding:12px 12px;font:inherit;font-size:16px;outline:none}
+  .s-top button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+  .s-body{flex:1;overflow-y:auto;max-width:560px;width:100%;margin:0 auto;padding:6px 18px calc(30px + env(safe-area-inset-bottom))}
+  .s-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .s-chips button{border:0;background:var(--tag);border-radius:4px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+  .s-res{display:block;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .s-res .k{font-family:var(--en);font-weight:700;font-size:11px;letter-spacing:0;color:var(--c)}
+  .s-res b{display:block;font-size:14.5px;margin-top:2px}
+  .s-res span{display:block;font-size:12px;color:#555;margin-top:3px;line-height:1.55}
+  .s-res mark{background:#fff0a8;color:inherit}
+  .s-web{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .s-web a{display:block;background:var(--ink);color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;padding:11px 10px;border-radius:4px;line-height:1.4}
+  .s-empty{color:var(--sub);font-size:13px;padding:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <div class="logo"><span class="wm" role="img" aria-label="PRODD.">PRODD<span class="dt">.</span></span><span class="beta">Beta ver. by CROG Inc.</span></div>
+      <div class="bar-r"><div class="issue" id="issue"></div>
+        <button class="sbtn" id="sbtn" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="カテゴリ"></nav>
+  </header>
+  <main id="main"><div class="err">読み込み中…</div></main>
+  <footer>
+    <div class="logo"><span class="wm" role="img" aria-label="PRODD.">PRODD<span class="dt">.</span></span><span class="beta">Beta ver. by CROG Inc.</span></div>
+    プロダクトデザインを学ぶ人のための週刊ニュース。<br>
+    情報は毎週、AIを使って集め、要約しています。<br>応募・来場の前に、必ず公式サイトで最新情報を確認してください。<br>
+    <button class="about-link" id="aboutBtn">About us →</button>
+  </footer>
+</div>
+
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="検索">
+  <div class="s-top"><input id="sq" type="search" placeholder="素材・機器・ソフト・記事を検索" autocomplete="off"><button id="sclose">閉じる</button></div>
+  <div class="s-body" id="sbody"></div>
+</div>
+
+<script>
+const CATS = {
+  all:{en:"All",ja:"すべて",c:"var(--ink)"},
+  news:{en:"News",ja:"ニュース",c:"var(--news)"},
+  compe:{en:"Compe",ja:"コンペ",c:"var(--compe)"},
+  event:{en:"Event",ja:"展示・イベント",c:"var(--event)"},
+  material:{en:"Material",ja:"素材・技術",c:"var(--material)"},
+  ai:{en:"AI",ja:"AI×デザイン",c:"var(--ai)"},
+  job:{en:"Career",ja:"就活",c:"var(--job)"},
+  pro:{en:"Pro",ja:"デザイナー向け",c:"var(--pro)"},
+  lib:{en:"Library",ja:"ライブラリ",c:"var(--lib)"}
+};
+let LIB=null, CAREER=null, PRO=null, proMode='company', calMode='intern', whoMode='all';
+const ORDER=Object.keys(CATS);
+/* 号の表記：日付から英語の曜日略記で作る（例：12/3 Thu） */
+function issueEn(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec((d&&d.issue)||"");if(!m)return (d&&d.issueLabel)||"";const t=new Date(+m[1],+m[2]-1,+m[3]);return `${+m[2]}/${+m[3]} ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][t.getDay()]}`;}
+
+/* ---- 固定コンテンツ（毎週の自動更新では変わらない） ---- */
+const AI_RULES=[
+  ["パスワード・個人情報は入れない","ID・パスワード・住所・電話番号・学籍番号などは入力しない。チャットの中身は保存されることがあります。"],
+  ["AI用フォルダは「専用」に。ダウンロードの中に作らない","ダウンロードには出どころ不明のファイルや個人の書類が混ざりがち。AIにフォルダを見せるときは、中身を自分で把握できる専用フォルダだけを渡そう。"],
+  ["未発表のアイデア・企業の資料は確認してから","産学連携の課題、インターン先の資料、応募前のコンペ案は、入れていいか先生や担当者に一度確認。"],
+  ["AIの答えは「下書き」","もっともらしい間違いが混ざることがあります。数字・事実・出典は元の情報で確かめよう。"],
+  ["似ていないかチェック","生成した形やグラフィックが、既存の製品や他人の作品に似すぎていないか確認してから使う。"],
+  ["コンペの応募規定を読む","AIの利用を禁止していたり、申告が必要だったりするコンペがあります。"],
+  ["アカウントは2段階認証に","知らない拡張機能や「無料で何でもできる」系のツールは入れない。公式のアプリ・サイトを使おう。"]
+];
+const AI_STEPS=[
+  {n:"01",t:"リサーチ・調べもの",good:"情報の整理、観点の洗い出し、ユーザー像の仮説づくり。",tip:"最新の数字や事実はまちがうことも。出典を開いて確かめよう。",tools:["ChatGPT","Claude","Gemini"]},
+  {n:"02",t:"発想・コンセプト",good:"切り口をたくさん出す、反対意見を言ってもらう、言葉を磨く。",tip:"まず自分で10案。そのあとAIに広げてもらうと、自分らしさが残る。",tools:["ChatGPT","Claude","Gemini"]},
+  {n:"03",t:"スケッチ→イメージ",good:"手描きスケッチから、色・素材・光のバリエーションを一気に。",tip:"寸法や構造の正しさは苦手。形を決めるのはあなたのスケッチ。",tools:["Vizcom（学生は認証で無料）"]},
+  {n:"04",t:"3Dモデリング",good:"正確な形は3D CADが本命。AIの3D生成はボリューム感のたたき台に。",tip:"AI生成の3Dは寸法が不正確で、そのまま製造には使えないことが多い。",tools:["Fusion（学生は無料）","Meshy（無料枠あり）"]},
+  {n:"05",t:"プレゼン・言語化",good:"説明文の推敲、英語の訳、伝わる順番の相談。",tip:"最後は自分の言葉で。審査員はあなたの考えを聞きたい。",tools:["ChatGPT","Claude","Gemini"]}
+];
+const AI_GUIDE_UPDATED="2026-11-20";
+
+let DATA=null, current="all";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function todayJST(){const n=new Date(Date.now()+9*3600e3);return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate());}
+function daysLeft(iso){if(!iso)return null;const [y,m,d]=iso.split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-todayJST())/864e5);}
+function md(iso){if(!iso)return"";const [,m,d]=iso.split("-").map(Number);return m+"/"+d;}
+function dot(iso){if(!iso)return"";const [y,m,d]=iso.split("-");return y+"."+m+"."+d;}
+function cdText(it){
+  if(it.deadline){const n=daysLeft(it.deadline);if(n<0)return"締切終了";if(n===0)return"今日締切";return"締切まで あと"+n+"日";}
+  if(it.startDate&&daysLeft(it.startDate)>0)return md(it.startDate)+"〜 開幕";
+  if(it.endDate){const n=daysLeft(it.endDate);if(n<0)return"会期終了";if(n===0)return"今日まで";if(n<=7)return"あと"+n+"日で終了";return md(it.endDate)+"まで";}
+  return"";
+}
+
+function renderTabs(){
+  $("#tabs").innerHTML=ORDER.map(k=>{const v=CATS[k];
+    return `<button class="tab" style="--c:${v.c}" aria-pressed="${k===current}" data-k="${k}"><b>${v.en}</b><small>${v.ja}</small></button>`}).join("");
+  $("#tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.k));
+  const on=$("#tabs").querySelector('[aria-pressed="true"]');
+  if(on) on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+}
+function go(k,dir){
+  if(k===current)return;
+  pushNav(k,null);
+  const m=$("#main"); if(!dir) dir=ORDER.indexOf(k)>ORDER.indexOf(current)?1:-1;
+  m.classList.add(dir>0?"out-l":"out-r");
+  setTimeout(()=>{current=k;renderTabs();renderMain();window.scrollTo({top:0});m.classList.remove("out-l","out-r");},180);
+}
+(function(){ /* 画面のどこでも左右スワイプでカテゴリ切替 */
+  let sx=0,sy=0,ok=false; const m=document.getElementById("main");
+  m.addEventListener("touchstart",e=>{if(e.target.closest(".strip")){ok=false;return;}const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=true;},{passive:true});
+  m.addEventListener("touchend",e=>{
+    if(!ok||!DATA)return; ok=false;
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    const j=ORDER.indexOf(current)+(dx<0?1:-1); if(j<0||j>=ORDER.length)return;
+    go(ORDER[j],dx<0?1:-1);
+  },{passive:true});
+})();
+
+function card(it){
+  const c=CATS[it.cat]||CATS.news, cd=cdText(it);
+  const urgent=(it.deadline&&daysLeft(it.deadline)>=0&&daysLeft(it.deadline)<=14)||
+    (it.cat==="event"&&it.endDate&&daysLeft(it.endDate)>=0&&daysLeft(it.endDate)<=7&&!(it.startDate&&daysLeft(it.startDate)>0));
+  const badges=(it.badges||[]).slice(0,2).map(b=>`<span class="pill">${esc(b)}</span>`).join("");
+  const prize=it.prize?`<span class="pill prize">${esc(it.prize)}</span>`:"";
+  const date=(!cd&&it.date)?`<span class="date">${dot(it.date)}</span>`:"";
+  return `<article class="card" style="--c:${c.c}" data-id="${esc(it.id)}">
+    <div class="thumb"><span>${c.en}</span></div>
+    <div class="body"><h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p>
+    <div class="meta">${cd?`<span class="pill ${urgent?"cd":""}">${esc(cd)}</span>`:""}${prize}${badges}${date}</div></div></article>`;
+}
+const sec=(e,j,big)=>`<div class="sec ${big?"big":""}"><span class="e">${e}</span><span class="j">${j}</span></div>`;
+const featRules=()=>`<button class="feat" style="--c:var(--ai)" data-open="rules"><div class="k">AI SAFETY</div>
+  <h2>AIは、アイデアを広げる相棒。<br>ルールを知って、思いきり使おう。</h2><p>守るのは7つだけ。これさえ押さえれば安心して使い倒せます。</p><div class="more">7つのルールを見る →</div></button>`;
+const featGuide=()=>`<button class="feat light" data-open="guide"><div class="k">AI TOOL GUIDE</div>
+  <h2>工程別・AIの得意なこと<br>お金をかけない組み合わせ</h2><p>リサーチからプレゼンまで、どこでどのAIを使うと手が速くなる？ 学生なら0円から始められる組み合わせを紹介。</p><div class="more">ガイドを見る →</div></button>`;
+
+function swipeHint(){
+  const i=ORDER.indexOf(current);
+  return `<div class="swipe-hint"><div>${i>0?"← "+CATS[ORDER[i-1]].en:""}</div><span><span class="dots">${ORDER.map(k=>`<i class="${k===current?"on":""}"></i>`).join("")}</span></span><div>${i<ORDER.length-1?CATS[ORDER[i+1]].en+" →":""}</div></div>`;
+}
+const ICON_S=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`;
+function renderLib(){
+  const c=CATS.lib;
+  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Library<span>.</span></div><p>ソフト・機器・素材・センサー・学割の早見表（毎週の更新とは別の固定ページ）</p></div>`;
+  h+=`<button class="lib-search" id="libs">${ICON_S}素材・機器・ソフト・記事を検索</button>`;
+  if(!LIB){ $("#main").innerHTML=h+'<div class="err">ライブラリを読み込めませんでした。</div>'+swipeHint(); bindLib(); return; }
+  h+=`<div class="lib-jump">${LIB.sections.map(s=>`<a href="#" data-sec="${s.id}">${s.en}</a>`).join("")}</div>`;
+  LIB.sections.forEach(s=>{
+    h+=`<div id="sec-${s.id}">`+sec(s.en,s.ja)+`<div class="list">`+s.entries.map(e=>`<article class="card" style="--c:${c.c}" data-lib="${e.id}">
+      <div class="thumb"><span>${s.en}</span></div><div class="body"><h3>${esc(e.title)}</h3><p>${esc(e.lead)}</p>
+      <div class="meta"><span class="pill">${e.table?e.table.rows.length+"項目の比較表":"解説"}</span></div></div></article>`).join("")+`</div></div>`;
+  });
+  h+=`<p class="note">最終確認：${dot(LIB.updated)}。価格や機種は変わることがあります。購入前に公式サイトで確認を。</p>`;
+  $("#main").innerHTML=h+swipeHint(); bindLib();
+}
+function bindLib(){
+  document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
+  const b=$("#libs"); if(b) b.onclick=()=>openSearch();
+  $("#main").querySelectorAll("[data-lib]").forEach(el=>el.onclick=()=>openLib(el.dataset.lib));
+  $("#main").querySelectorAll("[data-sec]").forEach(a=>a.onclick=e=>{e.preventDefault();
+    const t=document.getElementById("sec-"+a.dataset.sec); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:"smooth"});});
+}
+function findLib(id){ if(!LIB) return null; for(const s of LIB.sections) for(const e of s.entries) if(e.id===id) return {s,e}; return null; }
+function openLib(id){
+  const f=findLib(id); if(!f) return; const {s,e}=f;
+  const t=e.table;
+  const wide=t?t.cols.map((c,i)=>Math.max(...t.rows.map(r=>String(r[i]||"").length))>10):[];
+  const table=t?`<div class="tbl"><table><thead><tr>${t.cols.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${
+    t.rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${wide[i]?"w":"n"}">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${t.cols.length>3?'<p class="scroll-note">← 表は横にスクロールできます →</p>':""}`:"";
+  openSheet(`<span class="cat">${s.en}｜${s.ja}</span><h2>${esc(e.title)}</h2><p class="lead">${esc(e.lead)}</p>${table}
+    ${(e.tips||[]).length?`<div class="tips"><b>POINT</b><ul>${e.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    ${(e.links||[]).length?`<div class="links">${e.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>`:""}
+    <p class="note">最終確認：${dot(LIB.updated)}</p>`,"var(--lib)");
+}
+
+/* ---- 専門検索 ---- */
+const norm=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0x60)).replace(/[・\s]/g,"");
+let INDEX=[];
+function buildIndex(){
+  INDEX=[];
+  if(LIB) LIB.sections.forEach(s=>s.entries.forEach(e=>{
+    const rows=(e.table?e.table.rows:[]).map(r=>r.join(" "));
+    INDEX.push({type:"lib",id:e.id,k:"Library / "+s.en,c:"var(--lib)",title:e.title,text:[e.lead,...rows,...(e.tips||[])].join(" "),kw:e.keywords||"",rows});
+  }));
+  if(DATA) DATA.items.forEach(it=>{const c=CATS[it.cat]||CATS.news;
+    INDEX.push({type:"item",id:it.id,k:c.en+"（今週号）",c:c.c,title:it.title,text:[it.summary,...(it.details||[]),it.source,(it.badges||[]).join(" ")].join(" "),kw:"",rows:[]});});
+}
+function snippet(rec,q){
+  const nq=norm(q);
+  const row=rec.rows.find(r=>norm(r).includes(nq));
+  const src=row||rec.text;
+  const i=src.toLowerCase().indexOf(q.toLowerCase());
+  let s=i>=0?src.slice(Math.max(0,i-18),i+50):src.slice(0,60);
+  s=esc(s); if(i>=0){const qe=esc(src.substr(i,q.length)); s=s.replace(qe,`<mark>${qe}</mark>`);}
+  return s+(src.length>60?"…":"");
+}
+const SUGGEST=["透明","ステンレス","アルミ","耐熱","PLA","ナイロン","シリコーン","クロコダイル","ウォールナット","人感センサー","レーザー","KeyShot","STEP","無料"];
+function runSearch(){
+  const q=$("#sq").value.trim();
+  let h="";
+  if(!q){
+    h+=sec("Search","キーワードの例")+`<div class="s-chips">${SUGGEST.map(w=>`<button data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
+  } else {
+    const terms=q.split(/\s+/).map(norm).filter(Boolean);
+    const hits=INDEX.map(r=>{const T=norm(r.title),X=norm(r.text),K=norm(r.kw);let sc=0;
+      for(const t of terms){ if(T.includes(t)) sc+=5; else if(K.includes(t)) sc+=3; else if(X.includes(t)) sc+=1; else return null; }
+      return {r,sc};}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+    h+=sec("Result",hits.length+"件");
+    h+=hits.length?hits.slice(0,30).map(({r})=>`<div class="s-res" style="--c:${r.c}" data-t="${r.type}" data-i="${esc(r.id)}"><div class="k">${esc(r.k)}</div><b>${esc(r.title)}</b><span>${snippet(r,q.split(/\s+/)[0])}</span></div>`).join("")
+      :`<div class="s-empty">サイト内には見つかりませんでした。下の専門サイトで探してみよう。</div>`;
+  }
+  const qq=encodeURIComponent(q||"");
+  if(LIB&&LIB.websearch){
+    h+=sec("Web",q?`「${esc(q)}」を専門的に探す`:"専門サイトで探す")+`<div class="s-web">${LIB.websearch.map(w=>`<a href="${esc(w.url.replace("{q}",qq))}" target="_blank" rel="noopener">${esc(w.label)} ↗</a>`).join("")}</div>`;
+  }
+  $("#sbody").innerHTML=h;
+  $("#sbody").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{$("#sq").value=b.dataset.w;runSearch();});
+  $("#sbody").querySelectorAll(".s-res").forEach(el=>el.onclick=()=>{closeSearch(); el.dataset.t==="lib"?openLib(el.dataset.i):openItem(el.dataset.i);});
+}
+function openSearch(){ buildIndex(); $("#search").classList.add("on"); document.body.classList.add("lock"); runSearch(); setTimeout(()=>{try{$("#sq").focus()}catch(e){}},50); }
+function closeSearch(){ $("#search").classList.remove("on"); document.body.classList.remove("lock"); }
+$("#sbtn").onclick=openSearch; $("#sclose").onclick=closeSearch;
+$("#sq").addEventListener("input",runSearch);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch()});
+
+/* ---- Pro（デザイナー向け）：アワード・発表の場 ---- */
+function renderPro(){
+  const c=CATS.pro;
+  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Pro<span>.</span></div><p>デザイナー向け<br>作品を発表する場について</p></div>`;
+  if(!PRO){ $("#main").innerHTML=h+'<div class="err">ページを読み込めませんでした。</div>'+swipeHint(); return; }
+  const list=PRO.awards.filter(a=>a.mode===proMode), nowM=new Date(Date.now()+9*3600e3).getUTCMonth()+1;
+  h+=sec("Awards","発表の場・アワード")+
+    `<div class="seg"><button data-pm="company" aria-pressed="${proMode==='company'}">会社として</button><button data-pm="individual" aria-pressed="${proMode==='individual'}">個人として</button></div>`+
+    `<p class="pro-intro">${esc(PRO.awardIntro[proMode])}</p>`+
+    `<div class="cal-wrap"><button class="cal-nav prev" data-nav="-1" aria-label="前の月へ">‹</button><button class="cal-nav next" data-nav="1" aria-label="次の月へ">›</button><div class="cal strip" id="cal">`+CAL_ORDER.map(m=>{
+      const evs=list.filter(e=>e.month===m);
+      return `<div class="mon ${m===nowM?'now':''}" data-m="${m}"><h4>${m}<small>月</small>${m===nowM?'<em>今月</em>':''}</h4>`+
+        (evs.length?evs.map(e=>`<button class="ev" data-pro="${esc(e.id)}"><b>${esc(e.when)}</b><span>${esc(e.name)}</span><small>${esc(e.program)}${e.region?'｜'+esc(e.region):''}</small>${e.young?'<i>若手向け</i>':''}</button>`).join(""):'<div class="none">—</div>')+`</div>`;
+    }).join("")+`</div></div>`+
+    `<p class="cal-note">締切は2026年に公式で確認した日付です。毎年変わるので、応募前に必ず公式で確認を。（最終確認：${dot(PRO.updated)}）</p>`;
+  const any=PRO.anytime.filter(a=>a.mode===proMode);
+  if(any.length) h+=sec("Selection","締切のない選定・持ち込み")+any.map(a=>`<button class="any" data-any="${a.id}"><b>${esc(a.name)} ›</b><small>${esc(a.note)}</small></button>`).join("");
+  h+=sec("Make & Sell","つくって売る")+PRO.make.map(m=>`<div class="pro-box"><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p>${m.lib?`<a class="go" href="#" data-lib="${esc(m.lib)}">${esc(m.libLabel||"比較表を見る")} →</a>`:""}</div>`).join("");
+  $("#main").innerHTML=h+swipeHint();
+  document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
+  $("#main").querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{proMode=b.dataset.pm;renderMain();});
+  $("#main").querySelectorAll("[data-pro]").forEach(b=>b.onclick=()=>openPro(b.dataset.pro));
+  $("#main").querySelectorAll("[data-any]").forEach(b=>b.onclick=()=>openPro(b.dataset.any));
+  $("#main").querySelectorAll("[data-lib]").forEach(el=>el.onclick=e=>{e.preventDefault();openLib(el.dataset.lib);});
+  const cal=$("#cal"); if(cal){const t=cal.querySelector(`[data-m="${nowM}"]`); if(t) cal.scrollLeft=t.offsetLeft-18;
+    const navs=$("#main").querySelectorAll("[data-nav]");
+    const upd=()=>navs.forEach(b=>{const d=+b.dataset.nav; b.disabled=d<0?cal.scrollLeft<=2:cal.scrollLeft+cal.clientWidth>=cal.scrollWidth-2;});
+    navs.forEach(b=>b.onclick=()=>cal.scrollBy({left:+b.dataset.nav*Math.max(164,cal.clientWidth*0.8),behavior:"smooth"}));
+    cal.addEventListener("scroll",upd,{passive:true}); upd();}
+}
+function openPro(id){
+  if(!PRO) return; const e=[...PRO.awards,...PRO.anytime].find(x=>x.id===id); if(!e) return;
+  const kind=e.mode==='company'?"会社として":"個人として";
+  openSheet(`<span class="cat">Pro｜${kind}</span><h2>${esc(e.name)}${e.program?'<br>'+esc(e.program):''}</h2>
+    ${e.when?`<div class="big-cd"><span class="pill cd">締切 ${esc(e.when)}</span>${e.young?'<span class="pill">若手向け</span>':''}${e.region?`<span class="pill">${esc(e.region)}</span>`:''}</div>`:''}
+    <ul><li>${esc(e.note)}</li>${e.young?`<li>${esc(e.young)}</li>`:''}</ul>
+    <div class="src"><small>出典：${esc(e.source)}</small><a class="go" href="${esc(e.url)}" target="_blank" rel="noopener">公式サイトへ ↗</a></div>`,"var(--pro)");
+}
+/* ---- 12か月カレンダー（昨年の締切） ---- */
+const CAL_ORDER=[4,5,6,7,8,9,10,11,12,1,2,3];
+function calBlock(){
+  if(!CAREER) return "";
+  const list=CAREER[calMode]||[];
+  const nowM=new Date(Date.now()+9*3600e3).getUTCMonth()+1;
+  let h=sec("Calendar","昨年はいつ締切だった？")+
+    `<div class="seg"><button data-cal="intern" aria-pressed="${calMode==='intern'}">インターン</button><button data-cal="main" aria-pressed="${calMode==='main'}">本選考</button></div>`+
+    `<div class="cal-wrap"><button class="cal-nav prev" data-nav="-1" aria-label="前の月へ">‹</button><button class="cal-nav next" data-nav="1" aria-label="次の月へ">›</button><div class="cal strip" id="cal">`+CAL_ORDER.map(m=>{
+      const evs=list.filter(e=>e.month===m);
+      return `<div class="mon ${m===nowM?'now':''}" data-m="${m}"><h4>${m}<small>月</small>${m===nowM?'<em>今月</em>':''}</h4>`+
+        (evs.length?evs.map(e=>`<button class="ev" data-cal-id="${esc(e.id)}"><b>${esc(e.when)}</b><span>${esc(e.company)}</span><small>${esc(e.program)}</small>${e.grade2?'<i>2年生から参加可</i>':''}</button>`).join(""):'<div class="none">—</div>')+`</div>`;
+    }).join("")+`</div></div>`+
+    `<p class="cal-note">締切は昨年（一部は一昨年）の実績です。毎年ほぼ同じ時期ですが、日付は変わるので必ず公式で確認を。${calMode==='main'?'デザイン職の本選考は公開情報が少ないので、大学に届いた情報を順次追加します。':''}（最終確認：${dot(CAREER.updated)}）</p>`;
+  return h;
+}
+function bindCal(){
+  $("#main").querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{calMode=b.dataset.cal;renderMain();});
+  $("#main").querySelectorAll("[data-cal-id]").forEach(b=>b.onclick=()=>openCareer(b.dataset.calId));
+  const cal=$("#cal"); if(cal){const nowM=new Date(Date.now()+9*3600e3).getUTCMonth()+1; const t=cal.querySelector(`[data-m="${nowM}"]`); if(t) cal.scrollLeft=t.offsetLeft-18;
+    const navs=$("#main").querySelectorAll("[data-nav]");
+    const upd=()=>navs.forEach(b=>{const d=+b.dataset.nav; b.disabled=d<0?cal.scrollLeft<=2:cal.scrollLeft+cal.clientWidth>=cal.scrollWidth-2;});
+    navs.forEach(b=>b.onclick=()=>cal.scrollBy({left:+b.dataset.nav*Math.max(164,cal.clientWidth*0.8),behavior:"smooth"}));
+    cal.addEventListener("scroll",upd,{passive:true}); upd();}
+}
+/* PC：横スクロール領域をマウスホイール・ドラッグで動かせるように */
+function pcScroll(el){
+  if(el._pc) return; el._pc=1;
+  el.addEventListener("wheel",e=>{
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey) return;
+    const max=el.scrollWidth-el.clientWidth; if(max<=0) return;
+    if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max-1)) return;
+    e.preventDefault(); el.scrollLeft+=e.deltaY;
+  },{passive:false});
+  let down=false,x0=0,s0=0,moved=false;
+  el.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;down=true;moved=false;x0=e.clientX;s0=el.scrollLeft;});
+  window.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>5){moved=true;el.classList.add("drag");}if(moved)el.scrollLeft=s0-dx;});
+  window.addEventListener("pointerup",()=>{if(!down)return;down=false;if(moved){el.classList.remove("drag");el._blk=Date.now();}});
+  el.addEventListener("click",ev=>{if(Date.now()-(el._blk||0)<300){ev.stopPropagation();ev.preventDefault();}},true);
+}
+function openCareer(id){
+  if(!CAREER) return; const e=[...CAREER.intern,...CAREER.main].find(x=>x.id===id); if(!e) return;
+  const kind=CAREER.intern.includes(e)?"インターン":"本選考";
+  openSheet(`<span class="cat">Career｜${kind}</span><h2>${esc(e.company)}<br>${esc(e.program)}</h2>
+    <div class="big-cd"><span class="pill cd">締切 ${esc(e.when)}（${esc(e.year)}）</span>${e.grade2?'<span class="pill">2年生から参加可</span>':''}</div>
+    <ul><li>開催：${esc(e.held)}</li><li>対象：${esc(e.target)}</li><li>${esc(e.note)}</li></ul>
+    <div class="src"><small>出典：${esc(e.source)}</small><a class="go" href="${esc(e.url)}" target="_blank" rel="noopener">公式・元の記事へ ↗</a></div>`,"var(--job)");
+}
+
+function renderMain(){
+  if(current==="lib"){ renderLib(); return; }
+  if(current==="pro"){ renderPro(); return; }
+  const items=DATA.items.filter(it=>(current==="all"||it.cat===current)&&!(current==="compe"&&whoMode!=="all"&&(it.who||"open")!==whoMode));
+  let h="";
+  if(current==="all"){
+    h+=`<div class="hero"><div class="e">Weekly<br>News<span>.</span></div><p>${esc(issueEn(DATA))}｜プロダクトデザインの今週</p></div>`;
+    const q=DATA.question;
+    h+=sec("Question","今週の問い")+`<div class="q" id="qcard"><div class="k">QUESTION OF THE WEEK</div><h2>${esc(q.title)}</h2><div class="more"><i>→</i>タップしてヒントを見る</div></div>`;
+    const dls=DATA.items.filter(it=>it.deadline&&daysLeft(it.deadline)>=0).sort((a,b)=>a.deadline<b.deadline?-1:1);
+    if(dls.length){
+      h+=sec("Deadline","締切が近い順")+`<div class="strip">`+dls.map(it=>{const n=daysLeft(it.deadline);
+        return `<div class="dl ${n<=14?"hot":""}" data-id="${esc(it.id)}"><div class="d">${n===0?"今日":n}<small>${n===0?"":"日"}</small></div><div class="t">${esc(it.title)}</div>${it.prize?`<div class="p">${esc(it.prize)}</div>`:""}</div>`;}).join("")+`</div>`;
+    }
+    h+=sec("Pick up","今週のピックアップ");
+  } else {
+    const c=CATS[current];
+    h+=`<div class="hero" style="--c:${c.c}"><div class="e">${c.en}<span>.</span></div><p>${c.ja}</p></div>`;
+    if(current==="ai") h+=sec("Start","まずはここから")+featRules()+featGuide()+sec("This week","今週のAI×デザイン");
+    else if(current==="job") h+=calBlock()+sec("This week","今週のインターン・採用情報");
+    else if(current==="compe") h+=`<div class="seg" id="whoSeg"><button data-who="all" aria-pressed="${whoMode==='all'}">すべて</button><button data-who="student" aria-pressed="${whoMode==='student'}">学生のみ</button><button data-who="open" aria-pressed="${whoMode==='open'}">誰でもOK</button></div>`+(items.length?"":`<p class="cal-note">今週は該当するコンペがありません。</p>`);
+    else h+=`<div style="height:18px"></div>`;
+  }
+  const order={news:0,material:1,ai:2,compe:3,event:4,job:5};
+  const sorted=[...items].sort((a,b)=>{
+    if(current==="all"&&order[a.cat]!==order[b.cat])return order[a.cat]-order[b.cat];
+    if(a.deadline&&b.deadline)return a.deadline<b.deadline?-1:1;
+    if(a.deadline)return -1; if(b.deadline)return 1;
+    if(a.cat==="event"&&b.cat==="event"){ /* 開催中（終了が近い順）→ これから開幕（開幕が近い順） */
+      const up=x=>!!(x.startDate&&daysLeft(x.startDate)>0), ua=up(a), ub=up(b);
+      if(ua!==ub) return ua?1:-1;
+      const ka=ua?a.startDate:(a.endDate||"9999"), kb=ub?b.startDate:(b.endDate||"9999");
+      return ka<kb?-1:ka>kb?1:0;
+    }
+    return 0;});
+  h+=`<div class="list">${sorted.map(card).join("")||'<div class="err">今週はありません</div>'}</div>`;
+  if(current==="all") h+=sec("AI","AIを使うときは")+featRules()+featGuide()+
+    sec("Library","ライブラリ")+`<button class="feat light" data-open="lib"><div class="k">LIBRARY</div><h2>素材・機器・ソフトの早見表</h2><p>フィラメントの特性、透明な樹脂、金属・木材・レザーの種類、レーザー加工機の選び方、センサーまで。困ったときの辞書として使おう。</p><div class="more">ライブラリを見る →</div></button>`;
+  h+=swipeHint();
+  $("#main").innerHTML=h;
+  $("#main").querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>openItem(el.dataset.id));
+  $("#main").querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const o=el.dataset.open; o==="rules"?openRules():o==="lib"?go("lib"):openGuide();});
+  const qc=$("#qcard"); if(qc) qc.onclick=openQuestion;
+  if(current==="job") bindCal();
+  if(current==="compe") document.querySelectorAll("#whoSeg button").forEach(b=>b.onclick=()=>{whoMode=b.dataset.who;renderMain();});
+  document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
+}
+
+function openSheet(html,color){
+  const s=$("#sheet"); s.style.setProperty("--c",color);
+  s.innerHTML=`<div class="grab"></div><button class="x" aria-label="閉じる">✕</button>`+html;
+  s.scrollTop=0; s.classList.add("on"); $("#ov").classList.add("on"); document.body.classList.add("lock");
+  s.querySelector(".x").onclick=closeSheet;
+  s.querySelectorAll("[data-jump]").forEach(b=>b.onclick=e=>{e.preventDefault();openItem(b.dataset.jump)});
+}
+function closeSheetRaw(){$("#sheet").classList.remove("on");$("#ov").classList.remove("on");document.body.classList.remove("lock");}
+/* ---- アドレスにタブと記事を残す（裏でのアクセス集計・リンク共有のため） ---- */
+let NAV=false;
+const PATHNAV=location.hostname==="prodd.jp", BASE=PATHNAV?"/":"";
+const TAB_OUT={job:"career"}, tabIn=v=>({career:"job"}[v]||v);
+function urlFor(tab,item){const tn=TAB_OUT[tab]||tab;
+  if(PATHNAV){ if(item) return "/"+(tab&&tab!=="all"?tn:"all")+"/"+encodeURIComponent(item); return tab&&tab!=="all"?"/"+tn:"/"; }
+  const p=new URLSearchParams();if(tab&&tab!=="all")p.set("tab",tn);if(item)p.set("item",item);const q=p.toString();return location.pathname+(q?"?"+q:"");}
+/* アドレスから「タブ」と「記事」を読む（/career/n1 形式と ?tab= 形式の両方） */
+function readNav(){const q=new URLSearchParams(location.search);let t=q.get("tab"),it=q.get("item");
+  if(PATHNAV){const seg=location.pathname.split("/").filter(Boolean);if(seg[0]){t=seg[0];it=seg[1]?decodeURIComponent(seg[1]):it;}}
+  t=tabIn(t);return {t:CATS[t]?t:"all",it:it};}
+function pushNav(tab,item){if(NAV)return;try{history.pushState({tab:tab,item:item||null},"",urlFor(tab,item));}catch(e){}}
+function closeSheet(){const st=history.state;if(!NAV&&st&&st.item){history.back();}else{closeSheetRaw();}}
+window.addEventListener("popstate",()=>{if(!DATA)return;NAV=true;const nv=readNav(),t=nv.t,it=nv.it;
+  if(t!==current){current=t;renderTabs();renderMain();window.scrollTo({top:0});}
+  if(it&&DATA.items.find(x=>x.id===it))openItem(it);else closeSheetRaw();NAV=false;});
+$("#ov").onclick=closeSheet; document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+
+function openItem(id){
+  const it=DATA.items.find(x=>x.id===id); if(!it)return;
+  pushNav(current,id);
+  const c=CATS[it.cat]||CATS.news, cd=cdText(it);
+  const pills=[cd?`<span class="pill cd">${esc(cd)}${it.deadline?`（${md(it.deadline)}）`:""}</span>`:"",
+    it.prize?`<span class="pill prize">${esc(it.prize)}</span>`:"",
+    ...(it.badges||[]).map(b=>`<span class="pill">${esc(b)}</span>`)].join("");
+  openSheet(`<span class="cat">${c.en}｜${c.ja}</span><h2>${esc(it.title)}</h2>
+    ${pills?`<div class="big-cd">${pills}</div>`:""}
+    <p class="lead">${esc(it.summary)}</p>
+    <ul>${(it.details||[]).map(d=>`<li>${esc(d)}</li>`).join("")}</ul>
+    ${it.ask?`<div class="ask"><b>THINK</b><span>${esc(it.ask)}</span></div>`:""}
+    <div class="src"><small>出典：${esc(it.source)}${it.date?`<br>${dot(it.date)}`:""}</small>${it.url?`<a class="go" href="${esc(it.url)}" target="_blank" rel="noopener">元の記事へ ↗</a>`:""}</div>`,c.c);
+}
+function openQuestion(){
+  const q=DATA.question, rel=DATA.items.find(x=>x.id===q.relatedId);
+  openSheet(`<span class="cat">Question｜今週の問い</span><h2>${esc(q.title)}</h2><p class="lead">${esc(q.lead)}</p>
+    <ul>${(q.hints||[]).map(d=>`<li>${esc(d)}</li>`).join("")}</ul>
+    ${rel?`<div class="src"><small>関連ニュース</small><a class="go" href="#" data-jump="${esc(rel.id)}">${esc(rel.title)} →</a></div>`:""}`,"var(--news)");
+}
+function openRules(){
+  openSheet(`<span class="cat">AI Safety｜AIを安心して使う</span><h2>AIを安心して使うための7つのルール</h2>
+    <p class="lead">AIはスケッチや調べもの、案出しの強い味方。使い方のコツを知っておけば、怖がる必要はありません。</p>
+    <div style="border-top:1px solid var(--ink)">${AI_RULES.map((r,i)=>`<div class="rule"><div class="n">${String(i+1).padStart(2,"0")}</div><div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div></div>`).join("")}</div>
+    <div class="ok">迷ったら「これ、教室の黒板に書いても平気？」と考えてみよう。平気なら入れてOK、迷うならやめておこう。</div>`,"var(--ai)");
+}
+function openGuide(){
+  const feat=DATA.items.find(x=>x.id==="a2");
+  openSheet(`<span class="cat">AI Tool Guide｜AIの使い分け</span><h2>工程別・AIの得意なことと、お金をかけない組み合わせ</h2>
+    <p class="lead">AIは、手を速くしてくれる道具箱。どの道具をいつ使うか、どの案を選ぶかを決めるのはあなたです。</p>
+    <div style="border-top:1px solid var(--ink)">${AI_STEPS.map(s=>`<div class="rule"><div class="n">${s.n}</div><div><b>${esc(s.t)}</b>
+      <span>得意：${esc(s.good)}</span><span>コツ：${esc(s.tip)}</span>
+      <div class="tools">${s.tools.map(t=>`<em>${esc(t)}</em>`).join("")}</div></div></div>`).join("")}</div>
+    <div class="combo"><div class="e">¥0 set</div>
+      <ol><li>会話AIの無料プランを<b>2つ</b>（同じ質問を両方に聞いて比べる）</li>
+      <li>Vizcom の学生プラン（学生認証で無料）でスケッチをイメージ化</li>
+      <li>Fusion の教育機関向けライセンス（学生は無料）で3D</li>
+      <li>そして、いちばん大事な<b>自分の手描きスケッチ</b></li></ol>
+      <p>課金するなら、いちばんよく使う会話AIを1つだけ。全部を有料にする必要はありません。</p></div>
+    ${feat?`<div class="src"><small>あわせて読みたい</small><a class="go" href="#" data-jump="a2">AIで発想を広げるコツ →</a></div>`:""}
+    <div class="note">無料枠の回数や条件は変わることがあります（${dot(AI_GUIDE_UPDATED)} 時点）。使う前に各サービスの公式ページで確認を。Meshyの無料プランで作ったデータは、使うときに作者表記（CC BY 4.0）が必要です。</div>`,"var(--ai)");
+}
+
+function openAbout(){
+  openSheet(`<span class="cat">About｜PRODD.について</span>
+    <h2 class="about-h">プロダクトデザインを学ぶ人と、<br>その先で働く人のための週刊ニュース</h2>
+    <p class="about-p">PRODD.（プロド）は、プロダクトデザインを軸とした週刊ニュースです。コンペ、展示、素材、AI、就活の情報を毎週届けています。</p>
+    <p class="about-p">名前は、英語の prod（軽く突く・背中を押す）から。毎週の「今週の問い」が、プロへの扉をひと押しするきっかけになればと思っています。</p>
+    <p class="about-p">PRODD.は、学生と卒業したOBOGとのコミュニティの入り口として進化していく予定です。</p>
+    <ul>
+      <li>ニュース・コンペ・イベント・就活情報は毎週木曜に更新</li>
+      <li>記事は出典を確認したうえで要約し、元のページへのリンクを付けています。応募・来場の前には必ず公式サイトで最新情報を確認してください</li>
+      <li>記事の収集と要約にはAIを使っています。誤りに気づいたら、下のお問い合わせからお知らせください</li>
+    </ul>
+    <h3>Instagram</h3>
+    <p class="about-p">運営しているCROGのInstagramでは、日々のプロダクトデザインの仕事や、PRODD.の更新のお知らせを投稿しています。気になったら、のぞいてみてください。</p>
+    <a class="go ig" href="https://www.instagram.com/crog.inc/" target="_blank" rel="noopener"><img src="/ig.png" alt="" onerror="this.onerror=null;this.src='ig.png'">@crog.inc ↗</a>
+    <h3>Company</h3>
+    <table class="co">
+      <tr><th>運営</th><td><a href="https://www.crog.co.jp/" target="_blank" rel="noopener">CROG Inc.</a>（crog.co.jp）</td></tr>
+    </table>
+    <h3>Contact</h3>
+    <p class="about-p">ニュースは、各社の公式発表や記事をもとに、要点をPRODD.の言葉でまとめ、出典へのリンクを添えて紹介しています。本文や画像の転載はしていません。</p>
+    <p class="about-p">掲載内容の誤りのご指摘、掲載記事の修正・削除のご依頼、イベント・コンペ・インターン情報の掲載のご相談は、CROGのお問い合わせページからご連絡ください。確認のうえ、すみやかに対応します。</p>
+    <a class="go" href="https://www.crog.co.jp/contact" target="_blank" rel="noopener">お問い合わせ ↗</a>
+    <h3>External services</h3>
+    <p class="about-p">文字の表示に Google Fonts（Google LLC）を使っています。ページを開くと、表示に必要な範囲で、IPアドレスやブラウザの種類などの情報が Google に送られます。詳しくは <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシーポリシー</a> をご覧ください。</p>
+    <p class="about-p">どのメニューや記事がよく読まれているかを知るために、Cloudflare Web Analytics（Cloudflare, Inc.）を使っています。Cookie は使わず、個人を特定する情報も集めていません。送られるのは、開いたページのアドレス、どこから来たか、ブラウザや端末の種類、表示にかかった時間などです。集計した数字は、サイトの改善と、運営の参考にだけ使います。詳しくは <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</p>`,"var(--ink)");
+}
+$("#aboutBtn").onclick=openAbout;
+
+const libP=fetch(BASE+"library.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{LIB=d;}).catch(()=>{});
+const proP=fetch(BASE+"pro.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRO=d;}).catch(()=>{});
+const carP=fetch(BASE+"career.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{CAREER=d;}).catch(()=>{});
+fetch(BASE+"news.json",{cache:"no-store"}).then(r=>r.json()).then(async d=>{
+  DATA=d; await libP; await carP; await proP; $("#issue").textContent=issueEn(d);
+  const nv0=readNav(); current=nv0.t;
+  try{history.replaceState({tab:current,item:null},"",urlFor(current));}catch(e){}
+  renderTabs(); renderMain();
+  const qi=nv0.it; if(qi&&DATA.items.find(x=>x.id===qi)){pushNav(current,qi);NAV=true;openItem(qi);NAV=false;}
+}).catch(()=>{$("#main").innerHTML='<div class="err">データを読み込めませんでした。時間をおいて再読み込みしてください。</div>';});
+/* ---- アクセス集計（Cookieなし・prodd.jp のときだけ） ---- */
+const CF_TOKEN="cdc33ff275754190aeeda8bfb57d26ef";
+if(location.hostname==="prodd.jp"&&!CF_TOKEN.startsWith("__")){const b=document.createElement("script");b.defer=true;b.src="https://static.cloudflareinsights.com/beacon.min.js";b.setAttribute("data-cf-beacon",JSON.stringify({token:CF_TOKEN,spa:true}));document.head.appendChild(b);}
+</script>
+</body>
+</html>
