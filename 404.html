@@ -102,6 +102,7 @@
   .feat{display:block;width:100%;text-align:left;border:0;padding:20px;cursor:pointer;color:#fff;background:var(--c);margin-bottom:10px;font:inherit}
   .feat .k{font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:0;opacity:.9}
   .feat h2{font-size:19px;line-height:1.5;margin:8px 0 6px;font-weight:900;letter-spacing:.02em}
+  .feat h2,.card h3,#sheet h2{word-break:auto-phrase;text-wrap:pretty}
   .feat p{font-size:12.5px;line-height:1.7;margin:0;opacity:.95}
   .feat .more{margin-top:14px;font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:0}
   .feat.light{background:var(--tag);color:var(--ink)}
@@ -372,6 +373,10 @@ const featRules=()=>`<button class="feat" style="--c:var(--ai)" data-open="rules
   <h2>AIは、アイデアを広げる相棒。<br>ルールを知って、思いきり使おう。</h2><p>守るのは7つだけ。これさえ押さえれば安心して使い倒せます。</p><div class="more">7つのルールを見る →</div></button>`;
 const featGuide=()=>`<button class="feat light" data-open="guide"><div class="k">AI TOOL GUIDE</div>
   <h2>工程別・AIの得意なこと<br>お金をかけない組み合わせ</h2><p>リサーチからプレゼンまで、どこでどのAIを使うと手が速くなる？ 学生なら0円から始められる組み合わせを紹介。</p><div class="more">ガイドを見る →</div></button>`;
+const featLibAI=()=>`<button class="feat light" data-open="lib:ai-compare"><div class="k">AI COMPARE</div>
+  <h2>AIツール比較表</h2><p>会話・画像・3Dの主なAIを、得意なこと、無料でできること、有料の目安で比べられます。</p><div class="more">比較表を見る →</div></button>
+<button class="feat light" data-open="lib:ai-physical"><div class="k">PHYSICAL AI</div>
+  <h2>フィジカルAI　身近な製品の例</h2><p>AIが画面の外に出て、モノとして動く。ロボットやスマートグラスなど、家で使う製品の例とデザインの見どころ。</p><div class="more">製品の例を見る →</div></button>`;
 
 function swipeHint(){
   const i=ORDER.indexOf(current);
@@ -568,7 +573,7 @@ function renderMain(){
   } else {
     const c=CATS[current];
     h+=`<div class="hero" style="--c:${c.c}"><div class="e">${c.en}<span>.</span></div><p>${c.ja}</p></div>`;
-    if(current==="ai") h+=sec("Start","まずはここから")+featRules()+featGuide()+sec("This week","今週のAI×デザイン");
+    if(current==="ai") h+=sec("Start","まずはここから")+featRules()+featGuide()+sec("Compare","比べる・知る")+featLibAI()+sec("This week","今週のAI×デザイン");
     else if(current==="job") h+=calBlock()+sec("This week","今週のインターン・採用情報");
     else if(current==="compe") h+=`<div class="seg" id="whoSeg"><button data-who="all" aria-pressed="${whoMode==='all'}">すべて</button><button data-who="student" aria-pressed="${whoMode==='student'}">学生のみ</button><button data-who="open" aria-pressed="${whoMode==='open'}">誰でもOK</button></div>`+(items.length?"":`<p class="cal-note">今週は該当するコンペがありません。</p>`);
     else h+=`<div style="height:18px"></div>`;
@@ -591,7 +596,7 @@ function renderMain(){
   h+=swipeHint();
   $("#main").innerHTML=h;
   $("#main").querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>openItem(el.dataset.id));
-  $("#main").querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const o=el.dataset.open; o==="rules"?openRules():o==="lib"?go("lib"):openGuide();});
+  $("#main").querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const o=el.dataset.open; o==="rules"?openRules():o==="lib"?go("lib"):o.startsWith("lib:")?openLib(o.slice(4)):openGuide();});
   const qc=$("#qcard"); if(qc) qc.onclick=openQuestion;
   if(current==="job") bindCal();
   if(current==="compe") document.querySelectorAll("#whoSeg button").forEach(b=>b.onclick=()=>{whoMode=b.dataset.who;renderMain();});
