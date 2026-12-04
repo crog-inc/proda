@@ -1,0 +1,37 @@
+name: ストーリーズ画像を作る
+
+on:
+  push:
+    branches: [main]
+    paths: [news.json, tools/stories/**]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stories
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright を用意
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: 画像を書き出す
+        run: node tools/stories/make.js
+      - name: 変わっていればコミット
+        run: |
+          git add stories/*.png
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "ストーリーズ画像を更新（$(node -p "require('./news.json').issueLabel")）"
+          git push
