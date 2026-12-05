@@ -119,6 +119,17 @@
     border-radius:10px 10px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .26s ease;
     padding:12px 22px calc(28px + env(safe-area-inset-bottom))}
   .sheet.on{transform:none}
+  .sheet.sw-n>*:not(.snav),.sheet.sw-p>*:not(.snav){animation:swIn .24s ease}
+  .sheet.sw-p>*:not(.snav){animation-name:swInP}
+  @keyframes swIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+  @keyframes swInP{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+  .snav{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom));margin:22px -22px calc(-28px - env(safe-area-inset-bottom));
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3}
+  .snav button{border:0;background:var(--tag);border-radius:4px;padding:9px 12px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;
+    max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snav button:disabled{visibility:hidden}
+  .snav span{font-family:var(--en);font-weight:700;font-size:12px;color:var(--sub);letter-spacing:0}
   .grab{width:36px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 14px}
   .x{position:absolute;right:14px;top:14px;border:1px solid var(--ink);background:#fff;width:34px;height:34px;border-radius:50%;
     font-size:14px;cursor:pointer;color:var(--ink)}
@@ -234,6 +245,7 @@
   .tbl th:first-child{background:var(--ink)}
   .tbl td:first-child{background:#fff;font-weight:700;min-width:108px;max-width:132px;box-shadow:1px 0 0 var(--line)}
   .tbl tr:nth-child(even) td{background:#fafafa}
+  .tbl td small.c1s{display:block;font-size:10.5px;font-weight:500;color:var(--sub);margin-top:2px;letter-spacing:0}
   .tbl tr:nth-child(even) td:first-child{background:#fafafa}
   .scroll-note{font-size:11px;color:var(--sub);margin:10px 0 0}
   .tips{margin-top:16px}
@@ -423,13 +435,17 @@ function bindLib(){
   $("#main").querySelectorAll("[data-sec]").forEach(a=>a.onclick=e=>{e.preventDefault();
     const t=document.getElementById("sec-"+a.dataset.sec); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:"smooth"});});
 }
+/* 表の1列目：「PC（ポリカーボネート）」のような長い名前は、略称と読みを2行に分けて途中で折れないようにする */
+function cell1(x){const m=String(x).match(/^(.+?)（(.+)）$/); if(!m||String(x).length<=9) return esc(x);
+  return `${esc(m[1])}<small class="c1s">${esc(m[2])}</small>`;}
 function findLib(id){ if(!LIB) return null; for(const s of LIB.sections) for(const e of s.entries) if(e.id===id) return {s,e}; return null; }
 function openLib(id){
   const f=findLib(id); if(!f) return; const {s,e}=f;
+  if(!SWIPING) SHEET_KEY="lib:"+id;
   const t=e.table;
   const wide=t?t.cols.map((c,i)=>Math.max(...t.rows.map(r=>String(r[i]||"").length))>10):[];
   const table=t?`<div class="tbl"><table><thead><tr>${t.cols.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${
-    t.rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${wide[i]?"w":"n"}">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    t.rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${wide[i]?"w":"n"}">${i===0?cell1(x):esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
     ${t.cols.length>3?'<p class="scroll-note">← 表は横にスクロールできます →</p>':""}`:"";
   openSheet(`<span class="cat">${s.en}｜${s.ja}</span><h2>${esc(e.title)}</h2><p class="lead">${esc(e.lead)}</p>${table}
     ${(e.tips||[]).length?`<div class="tips"><b>POINT</b><ul>${e.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
@@ -625,12 +641,44 @@ function renderMain(){
   document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
 }
 
+/* ---- 開いた記事・表を、×で閉じずに左右スワイプで前後へ（同じタブの中だけ） ---- */
+const SEQ_SEL="[data-id],[data-lib],[data-libopen],[data-open],[data-cal-id],[data-pro],[data-any]";
+let SHEET_KEY=null, SWIPING=false;
+function keyOf(el){const d=el.dataset;
+  if(d.id) return "id:"+d.id; if(d.lib) return "lib:"+d.lib; if(d.libopen) return "lib:"+d.libopen;
+  if(d.open){ if(d.open.startsWith("lib:")) return d.open; if(d.open==="rules"||d.open==="guide") return "open:"+d.open; return null; }
+  if(d.calId) return "cal:"+d.calId; if(d.pro) return "pro:"+d.pro; if(d.any) return "any:"+d.any; return null;}
+function sheetSeq(){const seen=new Set(), out=[];
+  $("#main").querySelectorAll(SEQ_SEL).forEach(el=>{const k=keyOf(el); if(k&&!seen.has(k)){seen.add(k);out.push({k,el});}});
+  return out;}
+function seqTitle(el){const t=el.querySelector("h3,h2,.t,b,span:not(.pill)"); return (t?t.textContent:el.textContent).trim().replace(/\s+/g," ").replace(/ ›$/,"");}
+function sheetStep(dir){
+  const seq=sheetSeq(), i=seq.findIndex(x=>x.k===SHEET_KEY), n=seq[i+dir]; if(i<0||!n) return;
+  const s=$("#sheet"); SWIPING=true;
+  if(!n.k.startsWith("id:")&&history.state&&history.state.item){try{history.replaceState({tab:current,item:null},"",urlFor(current));}catch(e){}}
+  n.el.click(); SWIPING=false; SHEET_KEY=n.k; addSheetNav();
+  s.classList.remove("sw-n","sw-p"); void s.offsetWidth; s.classList.add(dir>0?"sw-n":"sw-p");
+}
+function addSheetNav(){
+  const s=$("#sheet"); const old=s.querySelector(".snav"); if(old) old.remove();
+  const seq=sheetSeq(), i=seq.findIndex(x=>x.k===SHEET_KEY); if(i<0||seq.length<2) return;
+  const p=seq[i-1], n=seq[i+1];
+  s.insertAdjacentHTML("beforeend",`<div class="snav"><button data-sn="-1" ${p?"":"disabled"}>← ${p?esc(seqTitle(p.el)):""}</button><span>${i+1} / ${seq.length}</span><button data-sn="1" ${n?"":"disabled"}>${n?esc(seqTitle(n.el)):""} →</button></div>`);
+  s.querySelectorAll("[data-sn]").forEach(b=>b.onclick=()=>sheetStep(+b.dataset.sn));
+}
+$("#main").addEventListener("click",e=>{const el=e.target.closest(SEQ_SEL); if(el&&!SWIPING){const k=keyOf(el); if(k) SHEET_KEY=k;}},true);
+(function(){const s=$("#sheet"); let sx=0,sy=0,ok=false;
+  s.addEventListener("touchstart",e=>{ if(e.target.closest(".tbl,.strip,.cal,.tabs,.snav")){ok=false;return;} const t=e.touches[0]; sx=t.clientX; sy=t.clientY; ok=true;},{passive:true});
+  s.addEventListener("touchend",e=>{ if(!ok) return; ok=false; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6) sheetStep(dx<0?1:-1);},{passive:true});
+})();
 function openSheet(html,color){
   const s=$("#sheet"); s.style.setProperty("--c",color);
   s.innerHTML=`<div class="grab"></div><button class="x" aria-label="閉じる">✕</button>`+html;
   s.scrollTop=0; s.classList.add("on"); $("#ov").classList.add("on"); document.body.classList.add("lock");
   s.querySelector(".x").onclick=closeSheet;
   s.querySelectorAll("[data-jump]").forEach(b=>b.onclick=e=>{e.preventDefault();openItem(b.dataset.jump)});
+  if(!SWIPING) addSheetNav();
 }
 function closeSheetRaw(){$("#sheet").classList.remove("on");$("#ov").classList.remove("on");document.body.classList.remove("lock");}
 /* ---- アドレスにタブと記事を残す（裏でのアクセス集計・リンク共有のため） ---- */
@@ -644,15 +692,16 @@ function urlFor(tab,item){const tn=TAB_OUT[tab]||tab;
 function readNav(){const q=new URLSearchParams(location.search);let t=q.get("tab"),it=q.get("item");
   if(PATHNAV){const seg=location.pathname.split("/").filter(Boolean);if(seg[0]){t=seg[0];it=seg[1]?decodeURIComponent(seg[1]):it;}}
   t=tabIn(t);return {t:CATS[t]?t:"all",it:it};}
-function pushNav(tab,item){if(NAV)return;try{history.pushState({tab:tab,item:item||null},"",urlFor(tab,item));}catch(e){}}
+function pushNav(tab,item){if(NAV)return;try{if(SWIPING&&history.state&&history.state.item){history.replaceState({tab:tab,item:item||null},"",urlFor(tab,item));return;}history.pushState({tab:tab,item:item||null},"",urlFor(tab,item));}catch(e){}}
 function closeSheet(){const st=history.state;if(!NAV&&st&&st.item){history.back();}else{closeSheetRaw();}}
 window.addEventListener("popstate",()=>{if(!DATA)return;NAV=true;const nv=readNav(),t=nv.t,it=nv.it;
   if(t!==current){current=t;renderTabs();renderMain();window.scrollTo({top:0});}
   if(it&&DATA.items.find(x=>x.id===it))openItem(it);else closeSheetRaw();NAV=false;});
-$("#ov").onclick=closeSheet; document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("#ov").onclick=closeSheet; document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();else if($("#sheet").classList.contains("on")&&(e.key==="ArrowRight"||e.key==="ArrowLeft")&&!e.target.closest("input,textarea"))sheetStep(e.key==="ArrowRight"?1:-1);});
 
 function openItem(id){
   const it=DATA.items.find(x=>x.id===id); if(!it)return;
+  if(!SWIPING) SHEET_KEY="id:"+id;
   pushNav(current,id);
   const c=CATS[it.cat]||CATS.news, cd=cdText(it);
   const pills=[cd?`<span class="pill cd">${esc(cd)}${it.deadline?`（${md(it.deadline)}）`:""}</span>`:"",
