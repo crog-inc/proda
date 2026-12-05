@@ -103,6 +103,10 @@
   .feat .k{font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:0;opacity:.9}
   .feat h2{font-size:19px;line-height:1.5;margin:8px 0 6px;font-weight:900;letter-spacing:.02em}
   .feat h2,.card h3,#sheet h2{word-break:auto-phrase;text-wrap:pretty}
+  .zk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}
+  .zk button{border:0;background:var(--tag);border-radius:4px;padding:12px 12px 11px;text-align:left;font:inherit;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--ink);cursor:pointer;word-break:auto-phrase;text-wrap:pretty}
+  .zk-h{font-size:13px;font-weight:700;margin:16px 0 8px;display:flex;gap:8px;align-items:baseline}
+  .zk-h span{font-family:var(--en);font-size:11px;color:var(--material);letter-spacing:.04em}
   .feat p{font-size:12.5px;line-height:1.7;margin:0;opacity:.95}
   .feat .more{margin-top:14px;font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:0}
   .feat.light{background:var(--tag);color:var(--ink)}
@@ -193,7 +197,7 @@
     .cal-nav[disabled]{opacity:0;pointer-events:none}
     .cal-nav.prev{left:-6px}.cal-nav.next{right:-6px}
   }
-  footer{font-size:11px;color:var(--sub);line-height:1.8;padding:30px 18px 0}
+  footer{font-size:11px;color:var(--sub);line-height:1.8;padding:30px 18px 0;word-break:auto-phrase;text-wrap:pretty}
   footer .about-link{display:inline-block;margin-top:12px;font-family:var(--en);font-weight:700;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:1px;cursor:pointer;background:none;border-top:0;border-left:0;border-right:0}
   .sheet .about-p{font-size:14px;line-height:1.95;color:#222;margin:0 0 12px}
   .sheet .co{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:13.5px}
@@ -226,7 +230,7 @@
   .tbl td.w{min-width:150px}
   .tbl td.n{white-space:nowrap}
   .tbl td:first-child,.tbl th:first-child{position:sticky;left:0;z-index:1}
-  .tbl td:first-child{background:#fff;font-weight:700;min-width:108px;max-width:120px;box-shadow:1px 0 0 var(--line)}
+  .tbl td:first-child{background:#fff;font-weight:700;min-width:108px;max-width:132px;box-shadow:1px 0 0 var(--line)}
   .tbl tr:nth-child(even) td{background:#fafafa}
   .tbl tr:nth-child(even) td:first-child{background:#fafafa}
   .scroll-note{font-size:11px;color:var(--sub);margin:10px 0 0}
@@ -268,7 +272,7 @@
   <footer>
     <div class="logo"><span class="wm" role="img" aria-label="PRODD.">PRODD<span class="dt">.</span></span><span class="beta">プロド　Beta ver. by CROG Inc.</span></div>
     プロダクトデザインを学ぶ人のための週刊ニュース。<br>
-    情報は毎週、AIを使って集め、要約しています。<br>応募・来場の前に、必ず公式サイトで最新情報を確認してください。<br>
+    情報は毎週、AIを使って集め、要約しています。<br>応募・来場の前に、必ず公式サイトで<wbr>最新情報を確認してください。<br>
     <button class="about-link" id="aboutBtn">About us →</button>
   </footer>
 </div>
@@ -378,6 +382,15 @@ const featLibAI=()=>`<button class="feat light" data-open="lib:ai-compare"><div 
 <button class="feat light" data-open="lib:ai-physical"><div class="k">PHYSICAL AI</div>
   <h2>フィジカルAI　身近な製品の例</h2><p>AIが画面の外に出て、モノとして動く。ロボットやスマートグラスなど、家で使う製品の例とデザインの見どころ。</p><div class="more">製品の例を見る →</div></button>`;
 
+/* マテリアルのタブの上に、ライブラリの素材・模型材料・加工法の表への入口を並べる */
+function zukanBlock(){
+  if(!LIB) return "";
+  const groups=[["material","素材"],["mockup","模型材料"],["process","加工法"]];
+  let h=sec("Zukan","素材の図鑑")+'<p class="cal-note" style="margin-top:0">毎週のニュースとは別に、いつでも引ける早見表。</p>';
+  groups.forEach(([id,ja])=>{const sc=LIB.sections.find(x=>x.id===id); if(!sc) return;
+    h+=`<div class="zk-h">${ja}<span>${esc(sc.en)}</span></div><div class="zk">`+sc.entries.map(e=>`<button data-libopen="${esc(e.id)}">${esc(e.short||e.title)}</button>`).join("")+`</div>`;});
+  return h;
+}
 function swipeHint(){
   const i=ORDER.indexOf(current);
   return `<div class="swipe-hint"><div>${i>0?"← "+CATS[ORDER[i-1]].en:""}</div><span><span class="dots">${ORDER.map(k=>`<i class="${k===current?"on":""}"></i>`).join("")}</span></span><div>${i<ORDER.length-1?CATS[ORDER[i+1]].en+" →":""}</div></div>`;
@@ -575,6 +588,7 @@ function renderMain(){
     h+=`<div class="hero" style="--c:${c.c}"><div class="e">${c.en}<span>.</span></div><p>${c.ja}</p></div>`;
     if(current==="ai") h+=sec("Start","まずはここから")+featRules()+featGuide()+sec("Compare","比べる・知る")+featLibAI()+sec("This week","今週のAI×デザイン");
     else if(current==="job") h+=calBlock()+sec("This week","今週のインターン・採用情報");
+    else if(current==="material") h+=zukanBlock()+sec("This week","今週の素材ニュース");
     else if(current==="compe") h+=`<div class="seg" id="whoSeg"><button data-who="all" aria-pressed="${whoMode==='all'}">すべて</button><button data-who="student" aria-pressed="${whoMode==='student'}">学生のみ</button><button data-who="open" aria-pressed="${whoMode==='open'}">誰でもOK</button></div>`+(items.length?"":`<p class="cal-note">今週は該当するコンペがありません。</p>`);
     else h+=`<div style="height:18px"></div>`;
   }
@@ -592,11 +606,12 @@ function renderMain(){
     return 0;});
   h+=`<div class="list">${sorted.map(card).join("")||'<div class="err">今週はありません</div>'}</div>`;
   if(current==="all") h+=sec("AI","AIを使うときは")+featRules()+featGuide()+
-    sec("Library","ライブラリ")+`<button class="feat light" data-open="lib"><div class="k">LIBRARY</div><h2>素材・機器・ソフトの早見表</h2><p>フィラメントの特性、透明な樹脂、金属・木材・レザーの種類、レーザー加工機の選び方、センサーまで。困ったときの辞書として使おう。</p><div class="more">ライブラリを見る →</div></button>`;
+    sec("Library","ライブラリ")+`<button class="feat light" data-open="lib"><div class="k">LIBRARY</div><h2>素材・加工法・機器・ソフトの早見表</h2><p>樹脂・金属・木材・レザーの種類、模型材料、加工法の見分け方、レーザー加工機の選び方、センサーまで。困ったときの辞書として使おう。</p><div class="more">ライブラリを見る →</div></button>`;
   h+=swipeHint();
   $("#main").innerHTML=h;
   $("#main").querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>openItem(el.dataset.id));
   $("#main").querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const o=el.dataset.open; o==="rules"?openRules():o==="lib"?go("lib"):o.startsWith("lib:")?openLib(o.slice(4)):openGuide();});
+  $("#main").querySelectorAll("[data-libopen]").forEach(el=>el.onclick=()=>openLib(el.dataset.libopen));
   const qc=$("#qcard"); if(qc) qc.onclick=openQuestion;
   if(current==="job") bindCal();
   if(current==="compe") document.querySelectorAll("#whoSeg button").forEach(b=>b.onclick=()=>{whoMode=b.dataset.who;renderMain();});
