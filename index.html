@@ -40,6 +40,7 @@
   .tab{flex:0 0 auto;border:0;border-radius:4px;padding:11px 15px 10px;background:var(--tag);color:var(--ink);
     cursor:pointer;text-align:left;line-height:1.1}
   .tab b{display:block;font-family:var(--en);font-weight:700;font-size:17px;letter-spacing:0}
+  .tab{position:relative}
   .tab small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .tab[aria-pressed="true"]{background:var(--ink);color:#fff}
   .tab[aria-pressed="true"] small{color:#bbb}
@@ -396,13 +397,16 @@ function swipeHint(){
   return `<div class="swipe-hint"><div>${i>0?"← "+CATS[ORDER[i-1]].en:""}</div><span><span class="dots">${ORDER.map(k=>`<i class="${k===current?"on":""}"></i>`).join("")}</span></span><div>${i<ORDER.length-1?CATS[ORDER[i+1]].en+" →":""}</div></div>`;
 }
 const ICON_S=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`;
+const MAT_SECS=["material","mockup","process"], isMat=id=>MAT_SECS.includes(id);
 function renderLib(){
   const c=CATS.lib;
-  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Library<span>.</span></div><p>ソフト・機器・素材・センサー・学割の早見表（毎週の更新とは別の固定ページ）</p></div>`;
-  h+=`<button class="lib-search" id="libs">${ICON_S}素材・機器・ソフト・記事を検索</button>`;
+  let h=`<div class="hero" style="--c:${c.c}"><div class="e">Library<span>.</span></div><p>ソフト・機器・センサー・AI・学割の早見表（毎週の更新とは別の固定ページ）</p></div>`;
+  h+=`<button class="lib-search" id="libs">${ICON_S}ソフト・機器・素材・記事を検索</button>`;
   if(!LIB){ $("#main").innerHTML=h+'<div class="err">ライブラリを読み込めませんでした。</div>'+swipeHint(); bindLib(); return; }
-  h+=`<div class="lib-jump">${LIB.sections.map(s=>`<a href="#" data-sec="${s.id}">${s.en}</a>`).join("")}</div>`;
-  LIB.sections.forEach(s=>{
+  const secs=LIB.sections.filter(s=>!isMat(s.id));
+  h+=`<div class="lib-jump">${secs.map(s=>`<a href="#" data-sec="${s.id}">${s.en}</a>`).join("")}<a href="#" data-gotab="material" style="border-color:var(--material);color:var(--material)">Material →</a></div>`;
+  h+=sec("Material","素材・模型材料・加工法")+`<button class="feat" style="--c:var(--material)" data-gotab="material"><div class="k">MATERIAL</div><h2>素材の図鑑は、<br>マテリアルのタブへ</h2><p>樹脂・金属・木材・レザーなどの素材、模型材料、加工法の見分け方は、マテリアルのタブにまとめています。</p><div class="more">マテリアルを見る →</div></button>`;
+  secs.forEach(s=>{
     h+=`<div id="sec-${s.id}">`+sec(s.en,s.ja)+`<div class="list">`+s.entries.map(e=>`<article class="card" style="--c:${c.c}" data-lib="${e.id}">
       <div class="thumb"><span>${s.en}</span></div><div class="body"><h3>${esc(e.title)}</h3><p>${esc(e.lead)}</p>
       <div class="meta"><span class="pill">${e.table?e.table.rows.length+"項目の比較表":"解説"}</span></div></div></article>`).join("")+`</div></div>`;
@@ -414,6 +418,7 @@ function bindLib(){
   document.querySelectorAll(".strip,.tabs").forEach(pcScroll);
   const b=$("#libs"); if(b) b.onclick=()=>openSearch();
   $("#main").querySelectorAll("[data-lib]").forEach(el=>el.onclick=()=>openLib(el.dataset.lib));
+  $("#main").querySelectorAll("[data-gotab]").forEach(el=>el.onclick=e=>{e.preventDefault();go(el.dataset.gotab);});
   $("#main").querySelectorAll("[data-sec]").forEach(a=>a.onclick=e=>{e.preventDefault();
     const t=document.getElementById("sec-"+a.dataset.sec); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:"smooth"});});
 }
@@ -428,7 +433,7 @@ function openLib(id){
   openSheet(`<span class="cat">${s.en}｜${s.ja}</span><h2>${esc(e.title)}</h2><p class="lead">${esc(e.lead)}</p>${table}
     ${(e.tips||[]).length?`<div class="tips"><b>POINT</b><ul>${e.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     ${(e.links||[]).length?`<div class="links">${e.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>`:""}
-    <p class="note">最終確認：${dot(LIB.updated)}</p>`,"var(--lib)");
+    <p class="note">最終確認：${dot(LIB.updated)}</p>`,isMat(s.id)?"var(--material)":"var(--lib)");
 }
 
 /* ---- 専門検索 ---- */
@@ -438,7 +443,7 @@ function buildIndex(){
   INDEX=[];
   if(LIB) LIB.sections.forEach(s=>s.entries.forEach(e=>{
     const rows=(e.table?e.table.rows:[]).map(r=>r.join(" "));
-    INDEX.push({type:"lib",id:e.id,k:"Library / "+s.en,c:"var(--lib)",title:e.title,text:[e.lead,...rows,...(e.tips||[])].join(" "),kw:e.keywords||"",rows});
+    INDEX.push({type:"lib",id:e.id,k:(isMat(s.id)?"Material / ":"Library / ")+s.en,c:isMat(s.id)?"var(--material)":"var(--lib)",title:e.title,text:[e.lead,...rows,...(e.tips||[])].join(" "),kw:e.keywords||"",rows});
   }));
   if(DATA) DATA.items.forEach(it=>{const c=CATS[it.cat]||CATS.news;
     INDEX.push({type:"item",id:it.id,k:c.en+"（今週号）",c:c.c,title:it.title,text:[it.summary,...(it.details||[]),it.source,(it.badges||[]).join(" ")].join(" "),kw:"",rows:[]});});
@@ -606,11 +611,12 @@ function renderMain(){
     return 0;});
   h+=`<div class="list">${sorted.map(card).join("")||'<div class="err">今週はありません</div>'}</div>`;
   if(current==="all") h+=sec("AI","AIを使うときは")+featRules()+featGuide()+
-    sec("Library","ライブラリ")+`<button class="feat light" data-open="lib"><div class="k">LIBRARY</div><h2>素材・加工法・機器・ソフトの早見表</h2><p>樹脂・金属・木材・レザーの種類、模型材料、加工法の見分け方、レーザー加工機の選び方、センサーまで。困ったときの辞書として使おう。</p><div class="more">ライブラリを見る →</div></button>`;
+    sec("Material","素材の図鑑")+`<button class="feat" style="--c:var(--material)" data-open="material"><div class="k">MATERIAL</div><h2>素材・模型材料・加工法の図鑑</h2><p>樹脂・金属・木材・レザーの種類、模型の材料選び、身の回りの製品の加工法の見分け方まで。課題や卒制の材料選びに。</p><div class="more">マテリアルを見る →</div></button>`+
+    sec("Library","ライブラリ")+`<button class="feat light" data-open="lib"><div class="k">LIBRARY</div><h2>ソフト・機器・センサー・AIの早見表</h2><p>3Dソフトの選び方、3Dプリンタやレーザー加工機、センサー、AIの比較、学割まで。素材の図鑑はマテリアルのタブへ。</p><div class="more">ライブラリを見る →</div></button>`;
   h+=swipeHint();
   $("#main").innerHTML=h;
   $("#main").querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>openItem(el.dataset.id));
-  $("#main").querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const o=el.dataset.open; o==="rules"?openRules():o==="lib"?go("lib"):o.startsWith("lib:")?openLib(o.slice(4)):openGuide();});
+  $("#main").querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const o=el.dataset.open; o==="rules"?openRules():(o==="lib"||o==="material")?go(o):o.startsWith("lib:")?openLib(o.slice(4)):openGuide();});
   $("#main").querySelectorAll("[data-libopen]").forEach(el=>el.onclick=()=>openLib(el.dataset.libopen));
   const qc=$("#qcard"); if(qc) qc.onclick=openQuestion;
   if(current==="job") bindCal();
