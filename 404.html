@@ -387,7 +387,7 @@ const featLibAI=()=>`<button class="feat light" data-open="lib:ai-compare"><div 
 /* マテリアルのタブの上に、ライブラリの素材・模型材料・加工法の表への入口を並べる */
 function zukanBlock(){
   if(!LIB) return "";
-  const groups=[["material","素材"],["mockup","模型材料"],["process","加工法"]];
+  const groups=[["material","素材"],["mockup","模型材料"],["process","加工法"],["craft","工芸素材と技法"]];
   let h=sec("Zukan","素材の図鑑")+'<p class="cal-note" style="margin-top:0">毎週のニュースとは別に、いつでも引ける早見表。</p>';
   groups.forEach(([id,ja])=>{const sc=LIB.sections.find(x=>x.id===id); if(!sc) return;
     h+=`<div class="zk-h">${ja}<span>${esc(sc.en)}</span></div><div class="zk">`+sc.entries.map(e=>`<button data-libopen="${esc(e.id)}">${esc(e.short||e.title)}</button>`).join("")+`</div>`;});
@@ -398,7 +398,7 @@ function swipeHint(){
   return `<div class="swipe-hint"><div>${i>0?"← "+CATS[ORDER[i-1]].en:""}</div><span><span class="dots">${ORDER.map(k=>`<i class="${k===current?"on":""}"></i>`).join("")}</span></span><div>${i<ORDER.length-1?CATS[ORDER[i+1]].en+" →":""}</div></div>`;
 }
 const ICON_S=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`;
-const MAT_SECS=["material","mockup","process"], isMat=id=>MAT_SECS.includes(id);
+const MAT_SECS=["material","mockup","process","craft"], isMat=id=>MAT_SECS.includes(id);
 function renderLib(){
   const c=CATS.lib;
   let h=`<div class="hero" style="--c:${c.c}"><div class="e">Library<span>.</span></div><p>ソフト・機器・センサー・AI・学割の早見表（毎週の更新とは別の固定ページ）</p></div>`;
@@ -406,7 +406,7 @@ function renderLib(){
   if(!LIB){ $("#main").innerHTML=h+'<div class="err">ライブラリを読み込めませんでした。</div>'+swipeHint(); bindLib(); return; }
   const secs=LIB.sections.filter(s=>!isMat(s.id));
   h+=`<div class="lib-jump">${secs.map(s=>`<a href="#" data-sec="${s.id}">${s.en}</a>`).join("")}<a href="#" data-gotab="material" style="border-color:var(--material);color:var(--material)">Material →</a></div>`;
-  h+=sec("Material","素材・模型材料・加工法")+`<button class="feat" style="--c:var(--material)" data-gotab="material"><div class="k">MATERIAL</div><h2>素材の図鑑は、<br>マテリアルのタブへ</h2><p>樹脂・金属・木材・レザーなどの素材、模型材料、加工法の見分け方は、マテリアルのタブにまとめています。</p><div class="more">マテリアルを見る →</div></button>`;
+  h+=sec("Material","素材・模型材料・加工法・工芸")+`<button class="feat" style="--c:var(--material)" data-gotab="material"><div class="k">MATERIAL</div><h2>素材の図鑑は、<br>マテリアルのタブへ</h2><p>樹脂・金属・木材・レザーなどの素材、模型材料、加工法の見分け方、工芸の素材と技法は、マテリアルのタブにまとめています。</p><div class="more">マテリアルを見る →</div></button>`;
   secs.forEach(s=>{
     h+=`<div id="sec-${s.id}">`+sec(s.en,s.ja)+`<div class="list">`+s.entries.map(e=>`<article class="card" style="--c:${c.c}" data-lib="${e.id}">
       <div class="thumb"><span>${s.en}</span></div><div class="body"><h3>${esc(e.title)}</h3><p>${esc(e.lead)}</p>
@@ -612,7 +612,7 @@ function renderMain(){
     return 0;});
   h+=`<div class="list">${sorted.map(card).join("")||'<div class="err">今週はありません</div>'}</div>`;
   if(current==="all") h+=sec("AI","AIを使うときは")+featRules()+featGuide()+
-    sec("Material","素材の図鑑")+`<button class="feat" style="--c:var(--material)" data-open="material"><div class="k">MATERIAL</div><h2>素材・模型材料・加工法の図鑑</h2><p>樹脂・金属・木材・レザーの種類、模型の材料選び、身の回りの製品の加工法の見分け方まで。課題や卒制の材料選びに。</p><div class="more">マテリアルを見る →</div></button>`+
+    sec("Material","素材の図鑑")+`<button class="feat" style="--c:var(--material)" data-open="material"><div class="k">MATERIAL</div><h2>素材・模型材料・加工法・工芸の図鑑</h2><p>樹脂・金属・木材・レザーの種類、模型の材料選び、加工法の見分け方、日本の工芸の素材と技法まで。課題や卒制の材料選びに。</p><div class="more">マテリアルを見る →</div></button>`+
     sec("Library","ライブラリ")+`<button class="feat light" data-open="lib"><div class="k">LIBRARY</div><h2>ソフト・機器・センサー・AIの早見表</h2><p>3Dソフトの選び方、3Dプリンタやレーザー加工機、センサー、AIの比較、学割まで。素材の図鑑はマテリアルのタブへ。</p><div class="more">ライブラリを見る →</div></button>`;
   h+=swipeHint();
   $("#main").innerHTML=h;
