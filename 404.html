@@ -204,6 +204,11 @@
     .strip,.tabs{cursor:grab}
     .strip.drag,.tabs.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
     .strip.drag *,.tabs.drag *{pointer-events:none}
+    .tbl{cursor:grab;user-select:none;-webkit-user-select:none;scrollbar-width:none}
+    .tbl::-webkit-scrollbar{display:none}
+    .tbl.drag{cursor:grabbing}
+    .tbl.drag *{pointer-events:none}
+    .sheet .tbl-bar{display:block}
     .cal-nav{display:flex;position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 18px/1 var(--en);align-items:center;justify-content:center;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.12)}
     .cal-nav:hover{background:var(--ink);color:#fff}
     .cal-nav[disabled]{opacity:0;pointer-events:none}
@@ -236,6 +241,12 @@
   .lib-jump a{font-family:var(--en);font-weight:700;font-size:12px;letter-spacing:0;color:var(--ink);text-decoration:none;
     border:1px solid var(--ink);border-radius:999px;padding:5px 11px}
   .tbl{overflow-x:auto;margin:6px 0 0;padding:0;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .tbl-bar{display:none;position:-webkit-sticky;position:sticky;bottom:calc(var(--snavh,0px) - 28px - env(safe-area-inset-bottom));z-index:3;
+    background:#fff;padding:8px 0;margin:0}
+  .tbl-bar.off{display:none!important}
+  .tbl-bar div{position:relative;height:10px;border-radius:5px;background:#E6E8EC;cursor:pointer}
+  .tbl-bar i{position:absolute;top:0;bottom:0;left:0;border-radius:5px;background:var(--ink);opacity:.55;cursor:grab}
+  .tbl-bar i:hover,.tbl-bar.on i{opacity:.85}
   .tbl table{border-collapse:separate;border-spacing:0;font-size:12.5px;line-height:1.55;min-width:100%;letter-spacing:.02em}
   .tbl th{background:var(--ink);color:#fff;font-weight:700;text-align:left;padding:8px 10px;white-space:nowrap;font-size:11.5px}
   .tbl td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
@@ -445,12 +456,30 @@ function openLib(id){
   const t=e.table;
   const wide=t?t.cols.map((c,i)=>Math.max(...t.rows.map(r=>String(r[i]||"").length))>10):[];
   const table=t?`<div class="tbl"><table><thead><tr>${t.cols.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${
-    t.rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${wide[i]?"w":"n"}">${i===0?cell1(x):esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    t.rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${wide[i]?"w":"n"}">${i===0?cell1(x):esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="tbl-bar"><div><i></i></div></div>
     ${t.cols.length>3?'<p class="scroll-note">← 表は横にスクロールできます →</p>':""}`:"";
   openSheet(`<span class="cat">${s.en}｜${s.ja}</span><h2>${esc(e.title)}</h2><p class="lead">${esc(e.lead)}</p>${table}
     ${(e.tips||[]).length?`<div class="tips"><b>POINT</b><ul>${e.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     ${(e.links||[]).length?`<div class="links">${e.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>`:""}
     <p class="note">最終確認：${dot(LIB.updated)}</p>`,isMat(s.id)?"var(--material)":"var(--lib)");
+  $("#sheet").querySelectorAll(".tbl").forEach(tblBar);
+}
+/* PC：表の横スクロールバーを画面の下に常に出し、ドラッグでも動かせるようにする */
+function tblBar(tb){
+  pcScroll(tb,true);
+  const bar=tb.nextElementSibling; if(!bar||!bar.classList.contains("tbl-bar")) return;
+  const tr=bar.firstElementChild, th=tr.firstElementChild;
+  const upd=()=>{const max=tb.scrollWidth-tb.clientWidth; bar.classList.toggle("off",max<=1); if(max<=1) return;
+    const w=tr.clientWidth, tw=Math.max(40,w*tb.clientWidth/tb.scrollWidth);
+    th.style.width=tw+"px"; th.style.transform=`translateX(${(w-tw)*tb.scrollLeft/max}px)`;};
+  tb.addEventListener("scroll",upd,{passive:true}); window.addEventListener("resize",upd); upd(); requestAnimationFrame(upd);
+  const toScroll=x=>{const w=tr.clientWidth, tw=th.offsetWidth, max=tb.scrollWidth-tb.clientWidth; tb.scrollLeft=max*x/Math.max(1,w-tw);};
+  let down=false,x0=0,l0=0;
+  th.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();down=true;bar.classList.add("on");x0=e.clientX;
+    l0=(tb.scrollLeft/Math.max(1,tb.scrollWidth-tb.clientWidth))*(tr.clientWidth-th.offsetWidth);th.setPointerCapture(e.pointerId);});
+  th.addEventListener("pointermove",e=>{if(down) toScroll(l0+e.clientX-x0);});
+  th.addEventListener("pointerup",()=>{down=false;bar.classList.remove("on");});
+  tr.addEventListener("pointerdown",e=>{if(e.target!==tr) return; const r=tr.getBoundingClientRect(); toScroll(e.clientX-r.left-th.offsetWidth/2);});
 }
 
 /* ---- 専門検索 ---- */
@@ -567,9 +596,9 @@ function bindCal(){
     cal.addEventListener("scroll",upd,{passive:true}); upd();}
 }
 /* PC：横スクロール領域をマウスホイール・ドラッグで動かせるように */
-function pcScroll(el){
+function pcScroll(el,noWheel){
   if(el._pc) return; el._pc=1;
-  el.addEventListener("wheel",e=>{
+  if(!noWheel) el.addEventListener("wheel",e=>{
     if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey) return;
     const max=el.scrollWidth-el.clientWidth; if(max<=0) return;
     if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max-1)) return;
@@ -660,11 +689,12 @@ function sheetStep(dir){
   s.classList.remove("sw-n","sw-p"); void s.offsetWidth; s.classList.add(dir>0?"sw-n":"sw-p");
 }
 function addSheetNav(){
-  const s=$("#sheet"); const old=s.querySelector(".snav"); if(old) old.remove();
+  const s=$("#sheet"); const old=s.querySelector(".snav"); if(old) old.remove(); s.style.setProperty("--snavh","0px");
   const seq=sheetSeq(), i=seq.findIndex(x=>x.k===SHEET_KEY); if(i<0||seq.length<2) return;
   const p=seq[i-1], n=seq[i+1];
   s.insertAdjacentHTML("beforeend",`<div class="snav"><button data-sn="-1" ${p?"":"disabled"}>← ${p?esc(seqTitle(p.el)):""}</button><span>${i+1} / ${seq.length}</span><button data-sn="1" ${n?"":"disabled"}>${n?esc(seqTitle(n.el)):""} →</button></div>`);
   s.querySelectorAll("[data-sn]").forEach(b=>b.onclick=()=>sheetStep(+b.dataset.sn));
+  s.style.setProperty("--snavh",s.querySelector(".snav").offsetHeight+"px");
 }
 $("#main").addEventListener("click",e=>{const el=e.target.closest(SEQ_SEL); if(el&&!SWIPING){const k=keyOf(el); if(k) SHEET_KEY=k;}},true);
 (function(){const s=$("#sheet"); let sx=0,sy=0,ok=false;
