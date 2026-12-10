@@ -3,7 +3,7 @@ name: ストーリーズ画像を作る
 on:
   push:
     branches: [main]
-    paths: [news.json, tools/stories/**]
+    paths: [news.json, library.json, tools/stories/**]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
         run: node tools/stories/make.js
       - name: 変わっていればコミット
         run: |
-          git add stories/*.png
+          git add -A stories
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

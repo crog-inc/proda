@@ -1,6 +1,7 @@
 // news.json から Instagram ストーリーズ用の画像を書き出す。
 // 使い方: node tools/stories/make.js [news.json] [出力フォルダ]
-// 出力: 1.png（今週の問い） / 2.png（今号の件数とリンク位置） / highlight.png（ハイライト表紙）
+// 出力: 1.png（今週の問い） / 2.png（今号の件数） / 3.png（Libraryの更新。前号から増えたページがある週だけ） / highlight.png（ハイライト表紙）
+// 3.png の比較元は stories/library-state.json に記録する（号が変わったときに、前号の最終状態を比較元にする）
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -11,6 +12,28 @@ const outDir = process.argv[3] || path.join(root, 'stories');
 const d = JSON.parse(fs.readFileSync(newsPath, 'utf8'));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cnt = c => d.items.filter(i => i.cat === c).length;
+
+// --- Library の更新（前号から増えたページ）を調べる ---
+const libPath = path.join(root, 'library.json');
+const statePath = path.join(outDir, 'library-state.json');
+const lib = JSON.parse(fs.readFileSync(libPath, 'utf8'));
+const titlesNow = Object.fromEntries(lib.sections.map(s => [s.id, s.entries.map(e => e.title)]));
+let state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : null;
+if (!state) state = { issue: d.issue, base: titlesNow, latest: titlesNow };
+if (state.issue !== d.issue) state = { issue: d.issue, base: state.latest, latest: titlesNow };
+state.latest = titlesNow;
+const libAdds = lib.sections.map(s => {
+  const before = state.base[s.id] || [];
+  return { id: s.id, ja: s.ja, titles: s.entries.map(e => e.title).filter(t => !before.includes(t)) };
+}).filter(x => x.titles.length).sort((a, b) => b.titles.length - a.titles.length);
+const MATERIAL = ['material', 'mockup', 'process', 'craft'];
+const short = t => { const m = t.match(/（([^）]+)）/); return m ? m[1] : t; };
+let libRows = libAdds.slice(0, 4);
+if (libAdds.length > 4) {
+  const rest = libAdds.slice(3);
+  libRows = libAdds.slice(0, 3).concat([{ ja: 'そのほか', titles: rest.flatMap(x => x.titles), note: rest.map(x => x.ja).join('・') }]);
+}
+const libHead = libAdds.every(x => MATERIAL.includes(x.id)) ? '素材の図鑑が、<br>充実しました。' : 'Libraryが、<br>充実しました。';
 
 const css = `<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0}
@@ -26,6 +49,9 @@ const css = `<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:
 .list li{border-top:3px solid #000;padding:18px 0 10px;display:flex;justify-content:space-between}
 .list li:last-child{border-bottom:3px solid #000}
 .list span{font-family:"IBM Plex Sans",sans-serif;font-weight:700}
+.lib li{padding:18px 0 14px;line-height:1.5;align-items:baseline;gap:24px}
+.lib li>div{min-width:0}
+.lib small{display:block;font-size:28px;font-weight:500;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>`;
 
 const head = `<div class="top"><span class="logo">PRODD<span class="dt">.</span></span><span class="pill">${esc(d.issueLabel)}</span></div>`;
@@ -37,6 +63,11 @@ const slides = {
 <div style="margin-top:200px"><p class="lab">今週のPRODD.</p><h1 class="q" style="font-size:80px;line-height:1.35">デザインを学ぶ人の、<br>今週のネタ。</h1>
 <ul class="list"><li>ニュース<span>${cnt('news')}</span></li><li>コンペ<span>${cnt('compe')}</span></li><li>展示・イベント<span>${cnt('event')}</span></li><li>インターン・就活<span>${cnt('job')}</span></li></ul>
 </div></div>`, // 一覧の下の余白に、アプリで prodd.jp のリンクスタンプを貼る
+  ...(libAdds.length ? { '3.png': `<div class="s">${head}
+<div style="margin-top:110px"><p class="lab">Library アップデート</p><h1 class="q" style="font-size:96px;line-height:1.3">${libHead}</h1>
+<p class="lead jp" style="font-size:36px;margin-top:36px">${esc(libAdds.map(x => x.ja).join('・'))}に、新しいページを追加しました。</p>
+<ul class="list lib" style="margin-top:52px;font-size:42px">${libRows.map(r => `<li><div>${esc(r.ja)}<small>${esc(r.note || r.titles.map(short).join('・'))}</small></div><span>+${r.titles.length}</span></li>`).join('')}</ul>
+</div></div>` } : {}), // 一覧の下の余白に、アプリで prodd.jp のリンクスタンプを貼る
   'highlight.png': `<div class="s" style="width:600px;height:600px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center"><span class="logo" style="font-size:150px">PRODD<span class="dt">.</span></span></div>`,
 };
 
@@ -90,5 +121,8 @@ async function fixOrphans(page) {
     console.log('wrote', path.join(outDir, name));
   }
   await browser.close();
+  // 増えたページがない週は、前の週の 3.png を残さない
+  if (!libAdds.length && fs.existsSync(path.join(outDir, '3.png'))) { fs.unlinkSync(path.join(outDir, '3.png')); console.log('removed 3.png（Libraryの更新なし）'); }
+  fs.writeFileSync(statePath, JSON.stringify(state, null, 1) + '\n');
   if (problems.length) console.warn('改行を直しきれなかった文:', problems);
 })().catch(e => { console.error(e); process.exit(1); });
